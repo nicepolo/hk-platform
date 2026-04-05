@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>港險專家助手</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#F1F5F9;margin:0}
+.promo-badge{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:10px;padding:2px 6px;border-radius:999px;font-weight:600}
+.card-shadow{box-shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06)}
+.card-hover{transition:box-shadow .2s,transform .2s}
+.card-hover:hover{box-shadow:0 4px 12px rgba(30,64,175,.15);transform:translateY(-1px)}
+.scrollbar-thin::-webkit-scrollbar{width:4px;height:4px}
+.scrollbar-thin::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9px}
+.provider-chip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1.5px solid currentColor}
+.gradient-header{background:linear-gradient(135deg,#1E3A8A 0%,#1E40AF 50%,#2563EB 100%)}
+.rate-bar{border-radius:4px;height:6px;transition:width .6s ease}
+.tab-active{background:#fff;color:#1E40AF;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.diagnosis-card{border:2px dashed #CBD5E1;border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s}
+.diagnosis-card:hover{border-color:#3B82F6;background:#EFF6FF}
+.gap-badge-high{background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5}
+.gap-badge-med{background:#FEF3C7;color:#D97706;border:1px solid #FCD34D}
+.gap-badge-ok{background:#D1FAE5;color:#059669;border:1px solid #6EE7B7}
+@media print{.no-print{display:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo,useRef,useCallback}=React;
+
+// ── DATA ──────────────────────────────────────────────────────
+const DATA=[
+// AXA HK 安盛香港
+{id:1,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"WealthAhead 2 - Supreme",prdZh:"盛利 2 - 至尊",term:"5",issueAge:"0-65",rate:45.800,isPromo:false,eff:"2026-02-23"},
+{id:2,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"WealthAhead 2 - Supreme",prdZh:"盛利 2 - 至尊",term:"5",issueAge:"66",rate:44.520,isPromo:false,eff:"2026-02-23"},
+{id:3,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"WealthAhead 2 - Supreme",prdZh:"盛利 2 - 至尊",term:"5",issueAge:"68",rate:41.960,isPromo:false,eff:"2026-02-23"},
+{id:4,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"WealthAhead 2 - Supreme",prdZh:"盛利 2 - 至尊",term:"5",issueAge:"70",rate:38.399,isPromo:false,eff:"2026-02-23"},
+{id:5,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"WealthAhead 2 - Supreme",prdZh:"盛利 2 - 至尊",term:"10",issueAge:"0-65",rate:56.649,isPromo:false,eff:"2026-02-23"},
+{id:6,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"WealthAhead 2 - Supreme",prdZh:"盛利 2 - 至尊",term:"10",issueAge:"68",rate:48.959,isPromo:false,eff:"2026-02-23"},
+{id:7,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"WealthAhead 2 - Supreme",prdZh:"盛利 2 - 至尊",term:"10",issueAge:"70",rate:43.199,isPromo:false,eff:"2026-02-23"},
+{id:8,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"FortuneXtra",prdZh:"擊匯",term:"5",issueAge:"0-65",rate:41.613,isPromo:false,eff:"2026-02-23"},
+{id:9,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"FortuneXtra",prdZh:"擊匯",term:"5",issueAge:"68",rate:38.125,isPromo:false,eff:"2026-02-23"},
+{id:10,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"FortuneXtra",prdZh:"擊匯",term:"10",issueAge:"0-65",rate:56.649,isPromo:false,eff:"2026-02-23"},
+{id:11,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Advance 2 - Ultimate",prdZh:"安進 2 - 躍進",term:"5",issueAge:"0-65",rate:41.613,isPromo:false,eff:"2026-02-23"},
+{id:12,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Advance 2 - Ultimate",prdZh:"安進 2 - 躍進",term:"10",issueAge:"0-65",rate:56.649,isPromo:false,eff:"2026-02-23"},
+{id:13,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Max Wealth",prdZh:"盈家",term:"2",issueAge:"0-70",rate:8.648,isPromo:false,eff:"2026-02-23"},
+{id:14,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Max Wealth",prdZh:"盈家",term:"2",issueAge:"75",rate:6.976,isPromo:false,eff:"2026-02-23"},
+{id:15,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Max Goal 2",prdZh:"尊尚盈家 2",term:"Single 躉繳",issueAge:"0-70",rate:4.587,isPromo:false,eff:"2026-02-23"},
+{id:16,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Max Goal 2",prdZh:"尊尚盈家 2",term:"Single 躉繳",issueAge:"75",rate:3.595,isPromo:false,eff:"2026-02-23"},
+{id:17,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Fortune Protector (USD)",prdZh:"惠未來 (美元)",term:"10",issueAge:"—",rate:34.040,isPromo:false,eff:"2026-02-23"},
+{id:18,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Fortune Protector (USD)",prdZh:"惠未來 (美元)",term:"15",issueAge:"—",rate:51.186,isPromo:false,eff:"2026-02-23"},
+{id:19,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Fortune Protector (USD)",prdZh:"惠未來 (美元)",term:"20",issueAge:"—",rate:66.029,isPromo:false,eff:"2026-02-23"},
+{id:20,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Fortune Protector (HKD)",prdZh:"惠未來 (港元)",term:"10",issueAge:"—",rate:33.043,isPromo:false,eff:"2026-02-23"},
+{id:21,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Fortune Protector (HKD)",prdZh:"惠未來 (港元)",term:"15",issueAge:"—",rate:49.193,isPromo:false,eff:"2026-02-23"},
+{id:22,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Fortune Protector (HKD)",prdZh:"惠未來 (港元)",term:"20",issueAge:"—",rate:64.036,isPromo:false,eff:"2026-02-23"},
+{id:23,provider:"AXA HK",pZh:"安盛香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Grand Heritage 2",prdZh:"煦盈 2",term:"Single 躉繳",issueAge:"—",rate:5.500,isPromo:false,eff:"2026-02-23"},
+{id:24,provider:"AXA HK",pZh:"安盛香港",cat:"Critical Illness",catZh:"危疾保障",product:"TotalAssure",prdZh:"愛維守",term:"10",issueAge:"—",rate:37.800,isPromo:false,eff:"2026-02-23"},
+{id:25,provider:"AXA HK",pZh:"安盛香港",cat:"Critical Illness",catZh:"危疾保障",product:"TotalAssure",prdZh:"愛維守",term:"15",issueAge:"—",rate:59.666,isPromo:false,eff:"2026-02-23"},
+{id:26,provider:"AXA HK",pZh:"安盛香港",cat:"Critical Illness",catZh:"危疾保障",product:"TotalAssure",prdZh:"愛維守",term:"20",issueAge:"—",rate:72.083,isPromo:false,eff:"2026-02-23"},
+{id:27,provider:"AXA HK",pZh:"安盛香港",cat:"Critical Illness",catZh:"危疾保障",product:"TotalAssure Plus",prdZh:"愛維守 (升級版)",term:"10",issueAge:"—",rate:37.800,isPromo:false,eff:"2026-02-23"},
+{id:28,provider:"AXA HK",pZh:"安盛香港",cat:"Critical Illness",catZh:"危疾保障",product:"TotalAssure Plus",prdZh:"愛維守 (升級版)",term:"20",issueAge:"—",rate:72.083,isPromo:false,eff:"2026-02-23"},
+{id:29,provider:"AXA HK",pZh:"安盛香港",cat:"Medical",catZh:"醫療保險",product:"GlobalReach Medical",prdZh:"臻尚環球醫療保障",term:"每年續保",issueAge:"—",rate:25.600,isPromo:false,eff:"2026-02-23"},
+// Chubb HK 安達香港
+{id:30,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"2",issueAge:"0-64",rate:21.722,isPromo:true,eff:"2026-01-29"},
+{id:31,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"2",issueAge:"65",rate:19.466,isPromo:true,eff:"2026-01-29"},
+{id:32,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"2",issueAge:"70",rate:16.801,isPromo:true,eff:"2026-01-29"},
+{id:33,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"5",issueAge:"0-64",rate:49.552,isPromo:true,eff:"2026-01-29"},
+{id:34,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"5",issueAge:"65",rate:45.800,isPromo:true,eff:"2026-01-29"},
+{id:35,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"5",issueAge:"70",rate:40.850,isPromo:true,eff:"2026-01-29"},
+{id:36,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"8",issueAge:"0-64",rate:48.380,isPromo:true,eff:"2026-01-29"},
+{id:37,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Blossom",prdZh:"傳承守創 5 - 蕃成",term:"12",issueAge:"0-64",rate:65.480,isPromo:true,eff:"2026-01-29"},
+{id:38,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyLegacy 5 - Harvest",prdZh:"傳承守創 5 - 豐足",term:"5",issueAge:"0-64",rate:32.040,isPromo:true,eff:"2026-01-29"},
+{id:39,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Future Achiever 2",prdZh:"開創未來 2",term:"Single 躉繳",issueAge:"0-70",rate:9.494,isPromo:true,eff:"2026-01-29"},
+{id:40,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Chubb Supreme 2",prdZh:"凝冒人生 2",term:"5",issueAge:"—",rate:33.015,isPromo:true,eff:"2026-01-29"},
+{id:41,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Chubb Supreme 2",prdZh:"凝冒人生 2",term:"10",issueAge:"—",rate:48.370,isPromo:true,eff:"2026-01-29"},
+{id:42,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Chubb Supreme 2",prdZh:"凝冒人生 2",term:"20",issueAge:"—",rate:71.000,isPromo:true,eff:"2026-01-29"},
+{id:43,provider:"Chubb HK",pZh:"安達香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"Infinity Prestige - Venture",prdZh:"端尚財智 - 領航",term:"Single 躉繳",issueAge:"0-65",rate:7.499,isPromo:true,eff:"2026-01-29"},
+{id:44,provider:"Chubb HK",pZh:"安達香港",cat:"Guarant'd Income & Annuity",catZh:"年金/保證收入",product:"Gold Fortune Deferred Annuity",prdZh:"Gold贏稅延期年金",term:"5",issueAge:"—",rate:18.990,isPromo:true,eff:"2026-01-29"},
+{id:45,provider:"Chubb HK",pZh:"安達香港",cat:"Guarant'd Income & Annuity",catZh:"年金/保證收入",product:"Gold Fortune Deferred Annuity",prdZh:"Gold贏稅延期年金",term:"10",issueAge:"—",rate:31.650,isPromo:true,eff:"2026-01-29"},
+// CTF Life 周大福人壽
+{id:46,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyWealth 2 (Premier)",prdZh:"「匠心傳承」2 (尊尚版)",term:"2",issueAge:"0-64",rate:9.040,isPromo:false,eff:"2026-01-01",rateNote:"Y1:0.52%+Y2:8.52%"},
+{id:47,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MyWealth 2 (Premier)",prdZh:"「匠心傳承」2 (尊尚版)",term:"5",issueAge:"0-64",rate:19.864,isPromo:false,eff:"2026-01-01",rateNote:"Y1:1.77%+Y2-5:4.52%×4"},
+{id:48,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Prime Treasure",prdZh:"「閃耀傳承」儲蓄壽險",term:"Single 躉繳",issueAge:"0-64",rate:2.252,isPromo:false,eff:"2026-01-01"},
+{id:49,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Guarant'd Income & Annuity",catZh:"年金/保證收入",product:"Everglow 128",prdZh:"「贏級 128」壽險計劃",term:"2",issueAge:"0-65",rate:13.098,isPromo:false,eff:"2026-01-01"},
+{id:50,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Guarant'd Income & Annuity",catZh:"年金/保證收入",product:"Everglow 128",prdZh:"「贏級 128」壽險計劃",term:"5",issueAge:"0-65",rate:35.978,isPromo:false,eff:"2026-01-01"},
+{id:51,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Guarant'd Income & Annuity",catZh:"年金/保證收入",product:"Everglow 128",prdZh:"「贏級 128」壽險計劃",term:"10",issueAge:"0-65",rate:52.300,isPromo:false,eff:"2026-01-01"},
+{id:52,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Critical Illness",catZh:"危疾保障",product:"FamCare 198",prdZh:"「守護家恒 198」危疾保障",term:"10",issueAge:"—",rate:44.400,isPromo:false,eff:"2026-01-01"},
+{id:53,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Critical Illness",catZh:"危疾保障",product:"FamCare 198",prdZh:"「守護家恒 198」危疾保障",term:"20",issueAge:"—",rate:73.554,isPromo:false,eff:"2026-01-01"},
+{id:54,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Critical Illness",catZh:"危疾保障",product:"HealthCare 168 Plus",prdZh:"「守護 168」危疾保障 (加強版)",term:"10",issueAge:"—",rate:46.673,isPromo:false,eff:"2026-01-01"},
+{id:55,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Critical Illness",catZh:"危疾保障",product:"HealthCare 168 Plus",prdZh:"「守護 168」危疾保障 (加強版)",term:"20",issueAge:"—",rate:74.844,isPromo:false,eff:"2026-01-01"},
+{id:56,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Critical Illness",catZh:"危疾保障",product:"Protect Starter",prdZh:"「普護易」危疾保障",term:"10",issueAge:"—",rate:53.500,isPromo:false,eff:"2026-01-01"},
+{id:57,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Whole Life Protection",catZh:"終身壽險",product:"On Your Mind",prdZh:"「按您想」壽險計劃",term:"12",issueAge:"0-64",rate:54.053,isPromo:false,eff:"2026-01-01"},
+{id:58,provider:"CTF Life HK",pZh:"周大福人壽",cat:"Whole Life Protection",catZh:"終身壽險",product:"On Your Mind",prdZh:"「按您想」壽險計劃",term:"20",issueAge:"0-60",rate:73.316,isPromo:false,eff:"2026-01-01"},
+// Fubon HK 富邦香港
+{id:59,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Horizon Multi-Currency",prdZh:"贏域多元貨幣",term:"Single 躉繳",issueAge:"0-65",rate:9.500,isPromo:true,eff:"2026-02-23"},
+{id:60,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Horizon Multi-Currency",prdZh:"贏域多元貨幣",term:"2",issueAge:"0-65",rate:19.000,isPromo:true,eff:"2026-02-23"},
+{id:61,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Horizon Multi-Currency",prdZh:"贏域多元貨幣",term:"2",issueAge:"70",rate:14.500,isPromo:true,eff:"2026-02-23"},
+{id:62,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Horizon Multi-Currency",prdZh:"贏域多元貨幣",term:"5",issueAge:"0-65",rate:42.500,isPromo:true,eff:"2026-02-23"},
+{id:63,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Horizon Multi-Currency",prdZh:"贏域多元貨幣",term:"5",issueAge:"70",rate:33.500,isPromo:true,eff:"2026-02-23"},
+{id:64,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Treasure Prestige",prdZh:"盈乃",term:"Single 躉繳",issueAge:"0-65",rate:5.750,isPromo:true,eff:"2026-02-23"},
+{id:65,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Treasure Prestige",prdZh:"盈乃",term:"2",issueAge:"0-65",rate:11.500,isPromo:true,eff:"2026-02-23"},
+{id:66,provider:"Fubon HK",pZh:"富邦香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Wealth Elite Saver 3 - Golden Years",prdZh:"勵智儲薈保 3 - 黃金歲月",term:"2",issueAge:"—",rate:11.500,isPromo:true,eff:"2026-02-23"},
+// FWD HK 富衛香港
+{id:67,provider:"FWD HK",pZh:"富衛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MaxFocus Legacy 2",prdZh:"盈惑·天下 2",term:"2",issueAge:"1-60",rate:10.000,isPromo:true,eff:"2026-02-04",rateNote:"Y1:1.0%+Y2:9.0%"},
+{id:68,provider:"FWD HK",pZh:"富衛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MaxFocus Legacy 2",prdZh:"盈惑·天下 2",term:"5",issueAge:"1-60",rate:22.500,isPromo:true,eff:"2026-02-04",rateNote:"Y1:2.4%+Y2-5:5.025%×4"},
+{id:69,provider:"FWD HK",pZh:"富衛香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"MaxFocus Legacy",prdZh:"盈惑·天下",term:"Single 躉繳",issueAge:"1-65",rate:1.500,isPromo:true,eff:"2026-02-04"},
+{id:70,provider:"FWD HK",pZh:"富衛香港",cat:"Medical",catZh:"醫療保險",product:"vTheOne Medical",prdZh:"充·衛一醫療",term:"每年續保",issueAge:"1-81",rate:10.350,isPromo:true,eff:"2026-02-04"},
+{id:71,provider:"FWD HK",pZh:"富衛香港",cat:"Medical",catZh:"醫療保險",product:"vPrime Signature Medical",prdZh:"疇衛您 (豪華版)",term:"每年續保",issueAge:"1-81",rate:11.500,isPromo:true,eff:"2026-02-04"},
+// Generali 忠利
+{id:72,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionAchiever Elite",prdZh:"啟航創富 (卓越版)",term:"2",issueAge:"0-60",rate:18.904,isPromo:true,eff:"2026-01-01"},
+{id:73,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionAchiever Elite",prdZh:"啟航創富 (卓越版)",term:"2",issueAge:"65",rate:12.149,isPromo:true,eff:"2026-01-01"},
+{id:74,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionAchiever Elite",prdZh:"啟航創富 (卓越版)",term:"5",issueAge:"0-60",rate:42.974,isPromo:true,eff:"2026-01-01"},
+{id:75,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionAchiever Elite",prdZh:"啟航創富 (卓越版)",term:"5",issueAge:"65",rate:32.624,isPromo:true,eff:"2026-01-01"},
+{id:76,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionAchiever Elite",prdZh:"啟航創富 (卓越版)",term:"5",issueAge:"70",rate:28.572,isPromo:true,eff:"2026-01-01"},
+{id:77,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionTycoon Beyond 2",prdZh:"跨越創富保 2",term:"2",issueAge:"0-65",rate:18.900,isPromo:true,eff:"2026-01-01"},
+{id:78,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionTycoon Beyond 2",prdZh:"跨越創富保 2",term:"5",issueAge:"0-60",rate:44.100,isPromo:true,eff:"2026-01-01"},
+{id:79,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionTycoon Beyond 2",prdZh:"跨越創富保 2",term:"5",issueAge:"65",rate:41.850,isPromo:true,eff:"2026-01-01"},
+{id:80,provider:"Generali",pZh:"忠利",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"LionTycoon Beyond 2",prdZh:"跨越創富保 2",term:"10",issueAge:"0-60",rate:50.695,isPromo:true,eff:"2026-01-01"},
+{id:81,provider:"Generali",pZh:"忠利",cat:"Term Life",catZh:"定期壽險",product:"LionPainter Flexi",prdZh:"靈活異響保",term:"10",issueAge:"—",rate:37.500,isPromo:true,eff:"2026-01-01"},
+{id:82,provider:"Generali",pZh:"忠利",cat:"Term Life",catZh:"定期壽險",product:"LionPainter Flexi",prdZh:"靈活異響保",term:"20",issueAge:"—",rate:73.125,isPromo:true,eff:"2026-01-01"},
+{id:83,provider:"Generali",pZh:"忠利",cat:"Term Life",catZh:"定期壽險",product:"Supreme Gold",prdZh:"忠意尊安保險計劃",term:"10",issueAge:"—",rate:52.500,isPromo:true,eff:"2026-01-01"},
+{id:84,provider:"Generali",pZh:"忠利",cat:"Term Life",catZh:"定期壽險",product:"Supreme Gold",prdZh:"忠意尊安保險計劃",term:"20",issueAge:"—",rate:60.000,isPromo:true,eff:"2026-01-01"},
+{id:85,provider:"Generali",pZh:"忠利",cat:"Whole Life Protection",catZh:"終身壽險",product:"LionPatron",prdZh:"摯愛相伴",term:"5",issueAge:"0-60",rate:36.900,isPromo:true,eff:"2026-01-01"},
+{id:86,provider:"Generali",pZh:"忠利",cat:"Whole Life Protection",catZh:"終身壽險",product:"LionPatron",prdZh:"摯愛相伴",term:"10",issueAge:"0-60",rate:43.889,isPromo:true,eff:"2026-01-01"},
+{id:87,provider:"Generali",pZh:"忠利",cat:"Whole Life Protection",catZh:"終身壽險",product:"LionPatron",prdZh:"摯愛相伴",term:"20",issueAge:"0-60",rate:56.981,isPromo:true,eff:"2026-01-01"},
+{id:88,provider:"Generali",pZh:"忠利",cat:"Critical Illness",catZh:"危疾保障",product:"LionAlong",prdZh:"跨越同行",term:"10",issueAge:"—",rate:42.939,isPromo:true,eff:"2026-01-01"},
+{id:89,provider:"Generali",pZh:"忠利",cat:"Critical Illness",catZh:"危疾保障",product:"LionAlong",prdZh:"跨越同行",term:"20",issueAge:"—",rate:56.518,isPromo:true,eff:"2026-01-01"},
+{id:90,provider:"Generali",pZh:"忠利",cat:"Critical Illness",catZh:"危疾保障",product:"LionGuardian Beyond",prdZh:"跨越無限保",term:"25+",issueAge:"—",rate:61.214,isPromo:true,eff:"2026-01-01"},
+// SunLife HK 永明香港
+{id:91,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"SunJoy Global 2",prdZh:"星河尊享 2",term:"2",issueAge:"—",rate:8.500,isPromo:false,eff:"2026-03-10",rateNote:"Y1:0.85%+Y2:7.65%"},
+{id:92,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"SunJoy Global 2",prdZh:"星河尊享 2",term:"5",issueAge:"—",rate:21.249,isPromo:false,eff:"2026-03-10",rateNote:"Y1:2.125%+Y2-5:4.781%×4"},
+{id:93,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"SunGift Global 2",prdZh:"星河傳承 2",term:"2",issueAge:"—",rate:9.500,isPromo:false,eff:"2026-03-10",rateNote:"Y1:0.95%+Y2:8.55%"},
+{id:94,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"SunGift Global 2",prdZh:"星河傳承 2",term:"5",issueAge:"—",rate:21.749,isPromo:false,eff:"2026-03-10"},
+{id:95,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Stellar Multi-Currency 2",prdZh:"永超多元貨幣 2",term:"6",issueAge:"—",rate:17.865,isPromo:false,eff:"2026-03-10"},
+{id:96,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Savings",catZh:"儲蓄型壽險",product:"Stellar Multi-Currency 2",prdZh:"永超多元貨幣 2",term:"12",issueAge:"—",rate:22.473,isPromo:false,eff:"2026-03-10"},
+{id:97,provider:"SunLife HK",pZh:"永明香港",cat:"Guarant'd Income & Annuity",catZh:"年金/保證收入",product:"Foresight Deferred Annuity",prdZh:"豐碩延期年金",term:"10 (BT≥25yr)",issueAge:"—",rate:33.600,isPromo:false,eff:"2026-03-10"},
+{id:98,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"SunProtect",prdZh:"永延壽險",term:"12",issueAge:"—",rate:27.377,isPromo:false,eff:"2026-03-10"},
+{id:99,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"SunProtect",prdZh:"永延壽險",term:"20",issueAge:"—",rate:32.395,isPromo:false,eff:"2026-03-10"},
+{id:100,provider:"SunLife HK",pZh:"永明香港",cat:"Whole Life Protection",catZh:"終身壽險",product:"LIFE Brilliance",prdZh:"生命燕窩保",term:"10",issueAge:"—",rate:26.153,isPromo:false,eff:"2026-03-10"},
+{id:101,provider:"SunLife HK",pZh:"永明香港",cat:"Universal Life (Savings)",catZh:"萬用壽險",product:"SunRise 2 (8-pay)",prdZh:"永耀萬用壽險 2",term:"8",issueAge:"—",rate:64.500,isPromo:false,eff:"2026-03-10"},
+{id:102,provider:"SunLife HK",pZh:"永明香港",cat:"Critical Illness",catZh:"危疾保障",product:"SunWell Supreme Care",prdZh:"萬家康尊尚保",term:"20",issueAge:"—",rate:30.113,isPromo:false,eff:"2026-03-10"},
+{id:103,provider:"SunLife HK",pZh:"永明香港",cat:"Critical Illness",catZh:"危疾保障",product:"SunWell Essential Care",prdZh:"萬家康安心保",term:"25",issueAge:"—",rate:75.000,isPromo:false,eff:"2026-03-10"},
+];
+
+const PROVIDERS=[...new Set(DATA.map(d=>d.provider))];
+const CATS=[...new Set(DATA.map(d=>d.cat))].map(c=>({en:c,zh:DATA.find(d=>d.cat===c).catZh}));
+const FEE_TYPES=["推廣費率","一般費率"];
+const COLORS={"AXA HK":"#1E40AF","Chubb HK":"#DC2626","CTF Life HK":"#D97706","Fubon HK":"#059669","FWD HK":"#7C3AED","Generali":"#EA580C","SunLife HK":"#0891B2"};
+
+// 任務2：紅利實現率（近3年市場估計，僅供參考）
+const DIVRATE={
+  "AXA HK":{lo:88,hi:102},"Chubb HK":{lo:92,hi:108},
+  "CTF Life HK":{lo:85,hi:98},"Fubon HK":{lo:80,hi:95},
+  "FWD HK":{lo:90,hi:110},"Generali":{lo:87,hi:103},"SunLife HK":{lo:93,hi:107}
+};
+// 任務3：穩健性分數（影響平衡/穩定排序）
+const STABILITY={"AXA HK":85,"Chubb HK":78,"CTF Life HK":72,"Fubon HK":70,"FWD HK":80,"Generali":75,"SunLife HK":88};
+
+// 現金流試算核心函數（任務1）
+function calcCashFlow(termYrs,annualPrem,ratePercent,maxYrs=30){
+  const r=ratePercent/100;
+  const total=annualPrem*termYrs;
+  const data=[];let breakeven=null;
+  for(let yr=1;yr<=maxYrs;yr++){
+    let cv;
+    if(yr<=termYrs){
+      const t=yr/termYrs;
+      cv=total*(0.08+t*0.82); // 8%→90% 線性堆積
+    }else{
+      const cvEnd=total*0.90;
+      cv=cvEnd*Math.pow(1+r,yr-termYrs);
+    }
+    if(!breakeven&&cv>=total)breakeven=yr;
+    data.push({yr,cv:Math.round(cv),inv:Math.min(annualPrem*yr,total)});
+  }
+  const cv10=data[9]?.cv,cv20=data[19]?.cv,cv30=data[29]?.cv;
+  const irr=cv20?(Math.pow(cv20/total,1/20)-1)*100:0;
+  return{data,breakeven,cv10,cv20,cv30,total,irr};
+}
+
+// ── ICONS ─────────────────────────────────────────────────────
+const Ic=({d,s=18,c=""})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={c}><path d={d}/></svg>;
+const IcSearch=()=><Ic d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>;
+const IcX=()=><Ic d="M18 6L6 18M6 6l12 12"/>;
+const IcMenu=()=><Ic d="M3 12h18M3 6h18M3 18h18"/>;
+const IcFilter=()=><Ic d="M22 3H2l8 10.46V19l4 2v-8.54L22 3z"/>;
+const IcCompare=()=><Ic d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2v-4M9 21H5a2 2 0 01-2-2v-4m0 0h18"/>;
+const IcBot=()=><Ic d="M12 2a2 2 0 012 2c0 .74-.4 1.39-1 1.73V7h3a3 3 0 013 3v8a3 3 0 01-3 3H8a3 3 0 01-3-3v-8a3 3 0 013-3h3V5.73A2 2 0 0110 4a2 2 0 012-2zm-4 9v2h2v-2H8zm6 0v2h2v-2h-2zm-3 4v2h2v-2h-2z"/>;
+const IcDiag=()=><Ic d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 13h8v1H8zm0 3h5v1H8z"/>;
+const IcUpload=()=><Ic d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>;
+const IcAlert=()=><Ic d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/>;
+const IcCheck=()=><Ic d="M22 11.08V12a10 10 0 11-5.93-9.14M22 4L12 14.01l-3-3"/>;
+
+// ── EXPORT HELPERS ────────────────────────────────────────────
+// 簡化版卡片（LINE / WhatsApp 分享用）
+function SimpleExportCard({exportRef,report}){
+  const top3=report.recs.slice(0,3);
+  const S={ // inline style helpers
+    wrap:{width:680,background:"#fff",fontFamily:"'Inter',system-ui,sans-serif",borderRadius:16,overflow:"hidden",boxShadow:"0 4px 24px rgba(0,0,0,.12)"},
+    hdr:{background:"linear-gradient(135deg,#1E3A8A,#2563EB)",color:"#fff",padding:"24px 28px"},
+    hdrtag:{background:"rgba(255,255,255,.15)",borderRadius:999,padding:"3px 10px",fontSize:11,display:"inline-block",marginRight:6,marginTop:4},
+    body:{padding:"20px 28px"},
+    seclbl:{fontSize:10,fontWeight:700,color:"#94A3B8",letterSpacing:"1px",textTransform:"uppercase",marginBottom:12},
+    card:{border:"1.5px solid #E2E8F0",borderRadius:12,padding:"14px 16px",marginBottom:10,display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12},
+    rank:{width:22,height:22,borderRadius:999,background:"#1E40AF",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,flexShrink:0},
+    prodName:{fontSize:14,fontWeight:800,color:"#1E293B",lineHeight:1.3},
+    provTxt:{fontSize:11,color:"#64748B",marginTop:2},
+    reason:{fontSize:11,color:"#475569",marginTop:5,lineHeight:1.5},
+    rate:{textAlign:"right",flexShrink:0},
+    rateNum:{fontSize:34,fontWeight:900,color:"#059669",lineHeight:1},
+    rateUnit:{fontSize:10,color:"#94A3B8",marginTop:2},
+    promoBadge:{background:"#DC2626",color:"#fff",fontSize:9,padding:"2px 6px",borderRadius:999,fontWeight:700,display:"inline-block",marginBottom:4},
+    footer:{background:"#F8FAFC",padding:"12px 28px",borderTop:"1px solid #E2E8F0",display:"flex",justifyContent:"space-between",alignItems:"center"},
+    footerTxt:{fontSize:10,color:"#94A3B8"},
+  };
+  return(
+    <div ref={exportRef} style={S.wrap}>
+      <div style={S.hdr}>
+        <div style={{fontSize:11,opacity:.65,marginBottom:6}}>🏙️ 港險專家助手 · AI 保險建議</div>
+        <div style={{fontSize:26,fontWeight:900,lineHeight:1.2}}>{report.name} 的專屬保險方案</div>
+        <div style={{marginTop:8}}>
+          {[`${report.age}歲 ${report.gender}`,`預算 ${report.budget}`,report.family,`繳費期 ${report.payTerm}`].filter(Boolean).map((v,i)=>(
+            <span key={i} style={S.hdrtag}>{v}</span>
+          ))}
+        </div>
+        <div style={{marginTop:10,fontSize:11,opacity:.7}}>需求：{report.needs}</div>
+      </div>
+      <div style={S.body}>
+        <div style={S.seclbl}>🏆 AI 精選推薦方案（TOP {top3.length}）</div>
+        {top3.map((r,i)=>(
+          <div key={i} style={S.card}>
+            <div style={{display:"flex",gap:10,alignItems:"flex-start",flex:1}}>
+              <div style={S.rank}>{i+1}</div>
+              <div style={{flex:1}}>
+                <div style={S.prodName}>{r.prod.split(" ").slice(0,3).join(" ")}</div>
+                <div style={S.provTxt}>{r.prov} · {r.cat} · 繳費期 {r.term}</div>
+                <div style={S.reason}>{r.reason.slice(0,90)}{r.reason.length>90?"…":""}</div>
+              </div>
+            </div>
+            <div style={S.rate}>
+              {r.isPromo&&<div style={S.promoBadge}>推廣費率</div>}
+              <div style={S.rateNum}>{r.rate.toFixed(2)}%</div>
+              <div style={S.rateUnit}>年度保費佣金%</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{padding:"0 28px 16px"}}>
+        <div style={{background:"#FFF7ED",border:"1px solid #FDE68A",borderRadius:8,padding:"8px 12px",fontSize:10,color:"#92400E"}}>
+          ⚠️ 此報告僅供業務員參考使用，非正式保單建議。港保須親赴香港簽約，非保證紅利依實際投資表現而定。
+        </div>
+      </div>
+      <div style={S.footer}>
+        <div style={S.footerTxt}>港險專家助手 · GTIB Channel · {report.date}</div>
+        <div style={S.footerTxt}>資料以各公司官方費率表為準</div>
+      </div>
+    </div>
+  );
+}
+
+// 完整專業版卡片（理性客戶用）
+function FullExportCard({exportRef,report}){
+  const S={
+    wrap:{width:800,background:"#fff",fontFamily:"'Inter',system-ui,sans-serif",borderRadius:16,overflow:"hidden",boxShadow:"0 4px 24px rgba(0,0,0,.12)"},
+    hdr:{background:"linear-gradient(135deg,#1E3A8A,#2563EB)",color:"#fff",padding:"28px 32px"},
+    grid:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginTop:14},
+    gridCell:{background:"rgba(255,255,255,.12)",borderRadius:8,padding:"8px 10px"},
+    body:{padding:"24px 32px"},
+    seclbl:{fontSize:10,fontWeight:700,color:"#94A3B8",letterSpacing:"1px",textTransform:"uppercase",marginBottom:14,paddingBottom:6,borderBottom:"1px solid #F1F5F9"},
+    card:{border:"1px solid #E2E8F0",borderRadius:10,padding:"14px 16px",marginBottom:10},
+    cardTop:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8},
+    badge:{display:"inline-block",fontSize:10,padding:"2px 8px",borderRadius:999,fontWeight:600},
+    reason:{fontSize:11.5,color:"#475569",background:"#F8FAFC",borderRadius:6,padding:"8px 10px",lineHeight:1.6},
+    risk:{background:"#FFF1F2",border:"1.5px solid #FECDD3",borderRadius:8,padding:"12px 16px",marginTop:16},
+    footer:{background:"#F8FAFC",padding:"14px 32px",borderTop:"1px solid #E2E8F0",display:"flex",justifyContent:"space-between",alignItems:"center"},
+  };
+  return(
+    <div ref={exportRef} style={S.wrap}>
+      <div style={S.hdr}>
+        <div style={{fontSize:11,opacity:.65,marginBottom:4}}>港險專家助手 · AI 專業保險建議書</div>
+        <div style={{fontSize:24,fontWeight:900}}>{report.name} 專案 · {report.date}</div>
+        <div style={S.grid}>
+          {[["年齡",report.age+"歲"],["性別",report.gender],["年度預算",report.budget],["家庭",report.family||"—"],["健康",report.health||"—"],["繳費期",report.payTerm]].map(([l,v])=>(
+            <div key={l} style={S.gridCell}>
+              <div style={{fontSize:9,opacity:.6,marginBottom:1}}>{l}</div>
+              <div style={{fontSize:12,fontWeight:700}}>{v}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{marginTop:10,fontSize:11,opacity:.8}}>保障需求：{report.needs}</div>
+      </div>
+      <div style={S.body}>
+        <div style={S.seclbl}>🏆 AI 精選推薦方案（{report.recs.length}項）</div>
+        {report.recs.map((r,i)=>(
+          <div key={i} style={S.card}>
+            <div style={S.cardTop}>
+              <div style={{display:"flex",gap:8,alignItems:"flex-start"}}>
+                <div style={{width:22,height:22,borderRadius:999,background:"#1E40AF",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,flexShrink:0}}>{i+1}</div>
+                <div>
+                  <div style={{fontSize:13,fontWeight:800,color:"#1E293B"}}>{r.prod}</div>
+                  <div style={{fontSize:11,color:"#64748B",marginTop:2}}>{r.prov}</div>
+                  <div style={{display:"flex",gap:4,marginTop:6,flexWrap:"wrap"}}>
+                    <span style={{...S.badge,background:"#EFF6FF",color:"#1D4ED8"}}>{r.cat}</span>
+                    <span style={{...S.badge,background:"#EFF6FF",color:"#1D4ED8"}}>繳費期 {r.term}</span>
+                    {r.isPromo&&<span style={{...S.badge,background:"#DC2626",color:"#fff"}}>推廣費率</span>}
+                    <span style={{...S.badge,background:"#FEF3C7",color:"#92400E"}}>{r.tag}</span>
+                  </div>
+                </div>
+              </div>
+              <div style={{textAlign:"right",flexShrink:0}}>
+                <div style={{fontSize:32,fontWeight:900,color:"#059669",lineHeight:1}}>{r.rate.toFixed(3)}%</div>
+                <div style={{fontSize:10,color:"#94A3B8"}}>年度保費佣金%</div>
+              </div>
+            </div>
+            <div style={S.reason}>{r.reason}</div>
+          </div>
+        ))}
+        {/* Risk disclosure */}
+        <div style={S.risk}>
+          <div style={{fontSize:11,fontWeight:700,color:"#BE123C",marginBottom:6}}>⚠️ 法定風險揭露</div>
+          {["匯率風險：保單以港幣/美元計價，存在匯率波動風險","非保證紅利：分紅依實際投資表現，可能低於說明書數字","必須赴港簽約：投保流程須在香港境內完成，台灣境內簽立無法律保護","早期退保損失：保單初期現金價值遠低於已繳保費"].map((t,i)=>(
+            <div key={i} style={{fontSize:10,color:"#9F1239",marginBottom:3}}>• {t}</div>
+          ))}
+        </div>
+      </div>
+      <div style={S.footer}>
+        <div style={{fontSize:10,color:"#94A3B8"}}>港險專家助手 · GTIB Channel · {report.date}</div>
+        <div style={{fontSize:10,color:"#94A3B8"}}>本報告不構成銷售合約，以正式保單條款為準</div>
+      </div>
+    </div>
+  );
+}
+
+// 主 ExportModal
+function ExportModal({report,onClose}){
+  const [type,setType]=useState("simple");
+  const [loading,setLoading]=useState(false);
+  const [done,setDone]=useState(false);
+  const simpleRef=useRef(null);
+  const fullRef=useRef(null);
+
+  // 關鍵修正：用 createPortal 把截圖元素直接掛到 document.body
+  // 讓 html2canvas 不受 fixed overlay / transform 影響，純白背景截圖
+  const doExport=useCallback(async()=>{
+    const el=type==="simple"?simpleRef.current:fullRef.current;
+    if(!el||!window.html2canvas){alert("截圖功能載入中，請稍後再試");return;}
+    setLoading(true);setDone(false);
+    try{
+      const canvas=await window.html2canvas(el,{
+        scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,
+        x:0,y:0,width:el.offsetWidth,height:el.offsetHeight,
+        windowWidth:el.offsetWidth,windowHeight:el.offsetHeight,
+      });
+      const link=document.createElement("a");
+      link.download=`港保方案_${report.name}_${type==="simple"?"簡化版":"完整版"}.png`;
+      link.href=canvas.toDataURL("image/png");link.click();
+      setDone(true);setTimeout(()=>setDone(false),3000);
+    }catch(e){alert("截圖失敗："+e.message);}
+    setLoading(false);
+  },[type,report]);
+
+  // Portal：渲染真實截圖目標到 body 最外層，完全脫離 modal stacking context
+  const offscreen=ReactDOM.createPortal(
+    <div aria-hidden="true" style={{position:"fixed",top:0,left:"-9999px",zIndex:-9999,pointerEvents:"none",background:"#fff",lineHeight:"normal"}}>
+      <SimpleExportCard exportRef={simpleRef} report={report}/>
+      <div style={{height:20}}/>
+      <FullExportCard exportRef={fullRef} report={report}/>
+    </div>,
+    document.body
+  );
+
+  return(
+    <>
+      {offscreen}
+      <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black bg-opacity-70" onClick={onClose}>
+        <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[95vh] flex flex-col" onClick={e=>e.stopPropagation()}>
+          <div className="gradient-header text-white px-5 py-4 rounded-t-2xl flex items-center justify-between shrink-0">
+            <div>
+              <div className="font-black text-lg">🖼 成交圖輸出</div>
+              <div className="text-blue-200 text-xs mt-0.5">下載 PNG，直接傳 LINE / WhatsApp</div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg"><IcX/></button>
+          </div>
+          <div className="px-5 py-3 border-b border-slate-100 flex gap-2 shrink-0 bg-slate-50">
+            {[{k:"simple",l:"📱 簡化版",sub:"給客戶看，適合傳訊息"},{k:"full",l:"📄 完整專業版",sub:"給理性客戶，含完整資訊"}].map(t=>(
+              <button key={t.k} onClick={()=>setType(t.k)}
+                className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all text-left ${type===t.k?"gradient-header text-white border-transparent shadow-sm":"border-slate-200 text-slate-700 bg-white hover:bg-slate-50"}`}>
+                <div>{t.l}</div>
+                <div className={`text-xs font-normal mt-0.5 ${type===t.k?"text-blue-200":"text-slate-400"}`}>{t.sub}</div>
+              </button>
+            ))}
+          </div>
+          {/* 預覽：僅供展示，無 ref，縮放不影響截圖 */}
+          <div className="flex-1 overflow-auto p-4 bg-slate-100">
+            <div className="text-xs text-slate-400 mb-3 text-center">📌 預覽（縮放顯示）· 實際下載為全尺寸高解析度</div>
+            <div style={{transform:"scale(0.78)",transformOrigin:"top center",marginBottom:"-16%"}}>
+              {type==="simple"?<SimpleExportCard report={report}/>:<FullExportCard report={report}/>}
+            </div>
+          </div>
+          <div className="px-5 py-4 border-t border-slate-200 bg-white rounded-b-2xl flex items-center gap-3 shrink-0">
+            <button onClick={doExport} disabled={loading}
+              className="flex-1 py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all" style={{minHeight:48}}>
+              {loading?<><span className="animate-spin inline-block">⚙️</span> 截圖生成中…</>:done?"✅ 已下載！":"⬇ 下載 PNG"}
+            </button>
+            <div className="text-xs text-slate-400 leading-relaxed">圖寬 {type==="simple"?"680":"800"}px<br/>2× 高解析 白底</div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────
+function App(){
+  const [tab,setTab]=useState("commission");
+  const [mobileOpen,setMobileOpen]=useState(false);
+  const TABS=[{k:"intro",label:"港保介紹",icon:"🏙️"},{k:"commission",label:"佣金比較",icon:"📊"},{k:"ai",label:"AI建議書",icon:"🤖"},{k:"diagnosis",label:"保單診斷",icon:"🔍"}];
+  return(
+    <div className="min-h-screen" style={{background:"#F1F5F9"}}>
+      <header className="gradient-header text-white sticky top-0 z-40 no-print">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-white bg-opacity-20 rounded-xl flex items-center justify-center font-bold text-sm">港</div>
+            <div><div className="font-bold text-base leading-tight">港險專家助手</div><div className="text-blue-200 text-xs">HK Insurance Pro · GTIB</div></div>
+          </div>
+          <nav className="hidden md:flex items-center gap-1">
+            {TABS.map(t=>(
+              <button key={t.k} onClick={()=>setTab(t.k)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${tab===t.k?"bg-white text-blue-900":"text-white hover:bg-white hover:bg-opacity-15"}`}>
+                <span>{t.icon}</span>{t.label}
+              </button>
+            ))}
+          </nav>
+          <button className="md:hidden p-2 rounded-lg hover:bg-white hover:bg-opacity-10" onClick={()=>setMobileOpen(v=>!v)}><IcMenu/></button>
+        </div>
+        {mobileOpen&&(
+          <div className="md:hidden border-t border-blue-700 bg-blue-900 px-4 py-2 flex flex-col gap-1">
+            {TABS.map(t=>(
+              <button key={t.k} onClick={()=>{setTab(t.k);setMobileOpen(false)}}
+                className={`text-left px-4 py-3 rounded-lg text-sm font-medium ${tab===t.k?"bg-white text-blue-900":"text-white"}`}>
+                {t.icon} {t.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+      <main className="max-w-7xl mx-auto px-4 py-5">
+        {tab==="intro"&&<IntroTab/>}
+        {tab==="commission"&&<CommissionTab/>}
+        {tab==="ai"&&<AITab/>}
+        {tab==="diagnosis"&&<DiagnosisTab/>}
+      </main>
+      <footer className="text-center text-xs text-slate-400 py-4 no-print">
+        數據來源：GTIB 轉介費費率表 | AXA 23/2/26 · Chubb 29/1/26 · CTF Life 1/1/26 · Fubon 23/2/26 · FWD 4/2/26 · Generali 1/1/26 · SunLife 10/3/26
+      </footer>
+    </div>
+  );
+}
+
+// ── INTRO TAB ─────────────────────────────────────────────────
+function IntroTab(){
+  const [sec,setSec]=useState("why");
+  const [calcAge,setCalcAge]=useState(35);
+  const [calcAmt,setCalcAmt]=useState(50);
+  const [calcYrs,setCalcYrs]=useState(5);
+
+  const SECS=[{k:"why",l:"港保優勢"},{k:"compare",l:"港台比較"},{k:"calc",l:"複利試算"},{k:"retire",l:"退休規劃"},{k:"flow",l:"投保流程"},{k:"faq",l:"常見問題"}];
+
+  // compound growth helper
+  const grow=(p,r,n)=>p*Math.pow(1+r/100,n);
+
+  const hkRate=7.2, twRate=3.0;
+  const principal=calcAmt*calcYrs; // total invested (萬)
+  const milestones=[5,10,15,20,25,30];
+
+  const ADVANTAGES=[
+    {icon:"💰",title:"保費便宜 30–40%",desc:"香港人均壽命全球第一（女86歲、男82歲），發病率低、社會治安穩定，精算費率顯著低於台灣與大陸，同等保障下保費節省30–40%。"},
+    {icon:"📈",title:"複利報酬更高",desc:"港保儲蓄型商品預期複利報酬約7.2%（72法則：每10年翻倍），台灣同類商品約3%（每24年翻倍），長期差距驚人。"},
+    {icon:"🌍",title:"美元/港幣離岸資產",desc:"保單以美元或港幣計價，實現全球化資產配置。資產不集中於單一貨幣市場，具備資產隔離、財富傳承功能，可免遺產稅直接傳承給指定受益人。"},
+    {icon:"📋",title:"保障範圍更廣",desc:"香港重疾險承保病種達80–110種以上（台灣約50–80種），40歲以下免體檢額度高達66萬美元，且「嚴投保、寬理賠」，核保嚴格但理賠相對便利。"},
+    {icon:"⚖️",title:"法律監管嚴謹",desc:"保監局全面監管、自律組織與他律並行，100萬保額以下糾紛由保險索償投訴局免費處理，結果保險公司無條件接受，投保人可繼續向保監局或高等法院上訴。"},
+    {icon:"🔒",title:"不可爭議條款",desc:"保單生效滿2年後，保險公司不得以任何理由（含漏報疾病）宣告保單作廢或拒付理賠，大幅保障投保人權益。"},
+    {icon:"🏥",title:"理賠手續便捷",desc:"只需投保時赴港簽單，後續理賠、提取紅利等服務可透過電郵及快遞辦理，無需再次親赴香港，且可在全球任何國家取款。"},
+    {icon:"💹",title:"分紅報酬穩定",desc:"香港保險公司進行全球市場投資，分紅水準普遍高於台灣。儲蓄型保單平均提供3–7%的穩定年化報酬，重疾險亦兼具儲蓄功能，不生病也能增值。"},
+  ];
+
+  const COMPARE=[
+    {item:"投保年齡",tw:"0–70歲",hk:"0–80歲"},
+    {item:"保費",tw:"基準",hk:"便宜約30–40%"},
+    {item:"預期複利（儲蓄型）",tw:"約3%（72÷24年）",hk:"約7.2%（72÷10年）"},
+    {item:"本金翻倍年數",tw:"約24年",hk:"約10年"},
+    {item:"重疾承保病種",tw:"50–80種",hk:"80–110種以上"},
+    {item:"免體檢保額上限",tw:"相對較低",hk:"40歲以下達66萬美元+"},
+    {item:"不可爭議條款",tw:"有",hk:"有（生效滿2年）"},
+    {item:"貨幣選擇",tw:"新台幣",hk:"美元 / 港幣 / 多元貨幣"},
+    {item:"資產離岸配置",tw:"無",hk:"有（全球化配置）"},
+    {item:"投保方式",tw:"國內簽約",hk:"須親赴香港簽單"},
+    {item:"理賠方式",tw:"國內辦理",hk:"電郵/快遞即可，無需赴港"},
+  ];
+
+  const RETIRE=[
+    {age:35,yrs:5,end:40,x2:50,x3:55,x4:60,x5:65},
+    {age:40,yrs:5,end:45,x2:55,x3:60,x4:65,x5:null},
+    {age:45,yrs:5,end:50,x2:60,x3:65,x4:null,x5:null},
+    {age:50,yrs:5,end:55,x13:60,x2:65,x3:null,x4:null},
+  ];
+
+  const FLOW=[
+    {step:1,title:"諮詢規劃",desc:"與持牌業務員討論需求、預算、幣別，選定適合的保險公司與產品方案。"},
+    {step:2,title:"預約赴港",desc:"安排赴港時間（通常週末即可），業務員協助預訂簽單流程，出發前備妥護照及資金相關文件。"},
+    {step:3,title:"香港面談簽單",desc:"親赴香港與業務員面談，由持牌人詳細說明條款後，在港簽署全套投保文件。這是唯一必須親自到港的步驟。"},
+    {step:4,title:"繳付首期保費",desc:"透過國際信用卡、電匯等方式繳付首年保費，保險公司收款後進行核保審查。"},
+    {step:5,title:"核保與發單",desc:"保險公司完成核保後正式發出保單，通常7–21個工作日。保單寄送至指定地址（台灣亦可）。"},
+    {step:6,title:"後續服務免赴港",desc:"每年繳費、提領紅利、理賠申請均可透過電郵或快遞辦理，全程無需再次赴港。"},
+  ];
+
+  const FAQ=[
+    {q:"台灣人可以合法購買香港保險嗎？",a:"可以。依香港《保險公司條例》第41章，所有在港獲授權之保險公司所批出的保單均屬合法，不論投保人是香港人、台灣人或任何外籍人士，保單權益完全相同。但須注意台灣現行法規下境外保單不享有稅法優惠。"},
+    {q:"一定要親自去香港嗎？",a:"是的。簽署投保文件必須在香港本地完成（保監局規定投保地點須在港），但簽單後所有後續服務（繳費、理賠、提領等）均可遠端處理。"},
+    {q:"有匯率風險嗎？",a:"有。港幣與美元掛鉤（聯繫匯率），但台幣與港幣/美元之間存在匯率波動風險。長期而言，美元資產也有分散台幣資產風險的效果。"},
+    {q:"台灣法規有什麼需要注意的？",a:"台灣法規禁止在未取得金管會核准的情況下在國內銷售境外保單，業務員不得在台灣境內進行招攬行為。投保人應自行赴港完成投保流程。境外保單的保費不計入台灣保費所得稅抵扣，相關法規也可能隨時調整，建議諮詢稅務顧問。"},
+    {q:"理賠需要回香港嗎？",a:"不需要。理賠申請只需提交醫師診斷書及相關文件，可透過電郵或快遞送達保險公司，賠款可指定匯至任何國家的銀行帳戶。"},
+    {q:"如果保險公司倒閉怎麼辦？",a:"香港《保險公司條例》要求保險公司維持一定的償付能力比率，並設有清盤保障機制。國際知名保險集團（如AXA、Chubb、Generali、FWD等）財務穩健，評級均維持高等級。"},
+  ];
+
+  return(
+    <div>
+      {/* Hero */}
+      <div className="gradient-header text-white rounded-2xl p-6 mb-5 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10" style={{backgroundImage:"radial-gradient(circle at 80% 20%, white 0%, transparent 60%)"}}/>
+        <div className="relative">
+          <div className="text-3xl font-black mb-1">🏙️ 港保介紹</div>
+          <div className="text-blue-200 text-sm mb-4">為什麼台灣人要了解香港保險？一次看懂核心優勢</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[{n:"7.2%",l:"港保預期複利"},{n:"30–40%",l:"保費更便宜"},{n:"80–110種",l:"重疾承保病種"},{n:"2年後",l:"不可爭議保障"}].map(s=>(
+              <div key={s.l} className="bg-white bg-opacity-15 rounded-xl p-3 text-center">
+                <div className="text-xl font-black">{s.n}</div>
+                <div className="text-blue-200 text-xs mt-0.5">{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Sub-nav */}
+      <div className="flex gap-2 flex-wrap mb-5 bg-white rounded-xl p-2 card-shadow">
+        {SECS.map(s=>(
+          <button key={s.k} onClick={()=>setSec(s.k)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex-1 md:flex-none ${sec===s.k?"gradient-header text-white":"text-slate-600 hover:bg-slate-100"}`}>
+            {s.l}
+          </button>
+        ))}
+      </div>
+
+      {/* WHY */}
+      {sec==="why"&&(
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {ADVANTAGES.map((a,i)=>(
+            <div key={i} className="bg-white rounded-xl p-5 card-shadow card-hover flex gap-4">
+              <div className="text-3xl shrink-0">{a.icon}</div>
+              <div>
+                <div className="font-bold text-slate-800 mb-1">{a.title}</div>
+                <div className="text-sm text-slate-600 leading-relaxed">{a.desc}</div>
+              </div>
+            </div>
+          ))}
+          <div className="md:col-span-2 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+            <strong>💡 核心概念：</strong>財富 = 金錢 × 時間 × 複利。愛因斯坦曾說「複利的威力比原子彈更驚人」，同樣的金錢放在不同工具，結果天差地別。港保的7.2%複利 vs 台灣的3%，長期下來差距以倍數計。
+          </div>
+        </div>
+      )}
+
+      {/* COMPARE */}
+      {sec==="compare"&&(
+        <div className="bg-white rounded-xl card-shadow overflow-hidden">
+          <div className="gradient-header text-white px-5 py-3 font-bold">港保 vs 台灣保險 重點比較</div>
+          <div className="overflow-x-auto scrollbar-thin">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200">
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600 w-40">比較項目</th>
+                  <th className="px-4 py-3 text-center font-semibold text-slate-600">🇹🇼 台灣保險</th>
+                  <th className="px-4 py-3 text-center font-semibold text-blue-700">🇭🇰 香港保險</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE.map((r,i)=>(
+                  <tr key={i} className={`border-b border-slate-100 ${i%2===0?"":"bg-slate-50/50"}`}>
+                    <td className="px-4 py-3 font-medium text-slate-700">{r.item}</td>
+                    <td className="px-4 py-3 text-center text-slate-600">{r.tw}</td>
+                    <td className="px-4 py-3 text-center font-semibold text-blue-700">{r.hk}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="p-4 bg-amber-50 border-t border-amber-100 text-xs text-amber-800">
+            ⚠️ 以上為一般市場概況，實際產品條款因保險公司及產品不同而有所差異，投保前請詳閱保單條款並諮詢持牌業務員。
+          </div>
+        </div>
+      )}
+
+      {/* CALC */}
+      {sec==="calc"&&(
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <div className="lg:col-span-2 bg-white rounded-xl card-shadow p-5">
+            <div className="font-bold text-slate-800 mb-4">⚙️ 試算設定</div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">起始年齡</label>
+                <input type="range" min="25" max="60" value={calcAge} onChange={e=>setCalcAge(+e.target.value)} className="w-full accent-blue-600"/>
+                <div className="text-right text-sm font-bold text-blue-700">{calcAge} 歲</div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">每年投入金額（萬元）</label>
+                <input type="range" min="10" max="200" step="10" value={calcAmt} onChange={e=>setCalcAmt(+e.target.value)} className="w-full accent-blue-600"/>
+                <div className="text-right text-sm font-bold text-blue-700">{calcAmt} 萬 / 年</div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">繳費年期</label>
+                <div className="flex gap-2 flex-wrap">
+                  {[2,5,10,15].map(y=>(
+                    <button key={y} onClick={()=>setCalcYrs(y)}
+                      className={`flex-1 py-2 rounded-lg text-sm font-medium border ${calcYrs===y?"bg-blue-600 text-white border-blue-600":"border-slate-200 text-slate-700"}`}>{y}年</button>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-4 text-sm">
+                <div className="flex justify-between mb-1"><span className="text-slate-500">總投入本金</span><span className="font-bold">{(calcAmt*calcYrs).toLocaleString()} 萬</span></div>
+                <div className="flex justify-between mb-1"><span className="text-blue-600">港保 @ 7.2% → 10年後</span><span className="font-bold text-blue-700">{grow(principal,hkRate,10).toFixed(0)} 萬</span></div>
+                <div className="flex justify-between"><span className="text-slate-500">台灣 @ 3% → 10年後</span><span className="font-bold text-slate-600">{grow(principal,twRate,10).toFixed(0)} 萬</span></div>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-3 bg-white rounded-xl card-shadow p-5">
+            <div className="font-bold text-slate-800 mb-4">📊 複利成長對比（從 {calcAge} 歲開始，本金 {principal} 萬）</div>
+            <div className="space-y-3">
+              {milestones.map(yr=>{
+                const hkV=grow(principal,hkRate,yr);
+                const twV=grow(principal,twRate,yr);
+                const hkMax=grow(principal,hkRate,30);
+                return(
+                  <div key={yr}>
+                    <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                      <span>{calcAge+yr} 歲（{yr}年後）</span>
+                      <span className="text-blue-700 font-bold">港保差距：+{(hkV-twV).toFixed(0)} 萬</span>
+                    </div>
+                    <div className="flex gap-1.5 items-center">
+                      <span className="text-xs w-4 text-slate-400">🇭🇰</span>
+                      <div className="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden">
+                        <div style={{width:`${Math.min((hkV/hkMax)*100,100)}%`,background:"#1E40AF",height:"100%",borderRadius:"9px",transition:"width .6s"}}
+                          className="flex items-center justify-end pr-2">
+                          <span className="text-white text-xs font-bold">{hkV.toFixed(0)}萬</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-1.5 items-center mt-1">
+                      <span className="text-xs w-4 text-slate-400">🇹🇼</span>
+                      <div className="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden">
+                        <div style={{width:`${Math.min((twV/hkMax)*100,100)}%`,background:"#94A3B8",height:"100%",borderRadius:"9px",transition:"width .6s"}}
+                          className="flex items-center justify-end pr-2">
+                          <span className="text-white text-xs font-bold">{twV.toFixed(0)}萬</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4 text-xs text-slate-400">※ 試算為簡化模型（終值一次計算），實際報酬依產品條款為準，非保證值。</div>
+          </div>
+        </div>
+      )}
+
+      {/* RETIRE */}
+      {sec==="retire"&&(
+        <div className="space-y-5">
+          <div className="bg-white rounded-xl card-shadow p-5">
+            <div className="font-bold text-slate-800 mb-1">退休金（單筆）＋ 終身俸（年金）</div>
+            <div className="text-sm text-slate-500 mb-5">超完美退休理財規劃 — 理想的人生靠自己打造！以5年繳費期為例：</div>
+            <div className="space-y-4">
+              {RETIRE.map((r,i)=>{
+                const cols=["x2","x3","x4","x5","x13"];
+                const labels={x2:"2倍",x3:"3倍",x4:"4倍",x5:"5倍",x13:"1.3倍"};
+                const markers=[];
+                if(r.x2)markers.push({age:r.x2,label:"2倍"});
+                if(r.x3)markers.push({age:r.x3,label:"3倍"});
+                if(r.x4)markers.push({age:r.x4,label:"4倍"});
+                if(r.x5)markers.push({age:r.x5,label:"5倍"});
+                if(r.x13)markers.push({age:r.x13,label:"1.3倍"});
+                const endAge=85;
+                const span=endAge-r.age;
+                return(
+                  <div key={i} className="border border-slate-200 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-sm font-bold text-blue-700">{r.age}歲開始</span>
+                      <span className="text-xs text-slate-500">· 繳費5年至{r.end}歲 · 本金翻倍比較</span>
+                    </div>
+                    <div className="relative">
+                      <div className="h-8 bg-slate-100 rounded-full overflow-hidden relative">
+                        <div style={{width:`${((r.end-r.age)/span)*100}%`,background:"linear-gradient(90deg,#DC2626,#EF4444)"}} className="h-full rounded-full"/>
+                        {markers.map((m,j)=>(
+                          <div key={j} style={{left:`${((m.age-r.age)/span)*100}%`}} className="absolute top-0 h-full flex flex-col items-center justify-center">
+                            <div className="w-0.5 h-full bg-blue-400 opacity-60"/>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex justify-between mt-1 text-xs text-slate-400 px-1">
+                        <span>{r.age}歲</span>
+                        {markers.map((m,j)=>(
+                          <span key={j} className="text-blue-700 font-bold">{m.label}<br/>{m.age}歲</span>
+                        ))}
+                        <span>{endAge}歲</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="bg-white rounded-xl card-shadow p-5">
+            <div className="font-bold text-slate-800 mb-3">💼 實際案例：45歲客戶，每年存10萬美元，5年繳完</div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                {label:"65歲時",value:"USD 1,285,380",sub:"增長 +257%（總投入50萬）",color:"blue"},
+                {label:"85歲時",value:"USD 4,653,133",sub:"增長 +930%",color:"indigo"},
+                {label:"保單終結",value:"USD 56,212,688",sub:"增長 +11,242%",color:"purple"},
+              ].map(c=>(
+                <div key={c.label} className={`bg-${c.color}-50 border border-${c.color}-200 rounded-xl p-4`}>
+                  <div className={`text-xs font-bold text-${c.color}-600 mb-1`}>{c.label}</div>
+                  <div className={`text-xl font-black text-${c.color}-700`}>{c.value}</div>
+                  <div className="text-xs text-slate-500 mt-1">{c.sub}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 text-xs text-slate-400">※ 以上數據來自示範性質說明文件，非特定產品保證值，僅供參考。實際收益依所選產品及分紅實現率而定。</div>
+          </div>
+        </div>
+      )}
+
+      {/* FLOW */}
+      {sec==="flow"&&(
+        <div className="space-y-4">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+            <strong>⚠️ 台灣人投保重要提醒：</strong>依台灣現行法規，境外保單不得在台灣境內進行招攬行為，業務員也不得在台境內簽約。所有投保流程均須在香港本地完成，請務必親自赴港簽單。
+          </div>
+          {FLOW.map(f=>(
+            <div key={f.step} className="bg-white rounded-xl card-shadow p-5 flex gap-4">
+              <div className="w-10 h-10 rounded-full gradient-header text-white flex items-center justify-center font-black text-lg shrink-0">{f.step}</div>
+              <div>
+                <div className="font-bold text-slate-800 mb-1">{f.title}</div>
+                <div className="text-sm text-slate-600 leading-relaxed">{f.desc}</div>
+              </div>
+            </div>
+          ))}
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+            <strong>📋 赴港所需文件：</strong>護照正本（有效期6個月以上）、身分證、近期地址證明（帳單或銀行對帳單）、資金來源說明（如需要）。具體文件需求依保險公司及產品要求而定。
+          </div>
+        </div>
+      )}
+
+      {/* FAQ */}
+      {sec==="faq"&&(
+        <div className="space-y-3">
+          {FAQ.map((f,i)=>(
+            <div key={i} className="bg-white rounded-xl card-shadow p-5">
+              <div className="font-bold text-blue-700 mb-2 flex gap-2">
+                <span className="shrink-0">Q{i+1}.</span>{f.q}
+              </div>
+              <div className="text-sm text-slate-600 leading-relaxed pl-6">{f.a}</div>
+            </div>
+          ))}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-500">
+            資料來源：香港保險業監管局教育網站、台灣人購買香港保險相關法規說明、GTIB 教育材料整理。本介紹內容僅供參考，投保前請諮詢持牌保險業務員，並了解最新適用法規。
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── COMMISSION TAB ─────────────────────────────────────────────
+function CommissionTab(){
+  const [search,setSearch]=useState("");
+  const [selProv,setSelProv]=useState([]);
+  const [selCat,setSelCat]=useState([]);
+  const [selFee,setSelFee]=useState("");
+  const [sortBy,setSortBy]=useState("rate");
+  const [asc,setAsc]=useState(false);
+  const [sortMode,setSortMode]=useState("commission"); // 任務3
+  const [page,setPage]=useState(1);
+  const [checked,setChecked]=useState([]);
+  const [showCompare,setShowCompare]=useState(false);
+  const [showFilter,setShowFilter]=useState(false);
+  const [selProd,setSelProd]=useState(null);
+  const PAGE=15;
+
+  // 任務3：排序邏輯
+  const modeScore=(r)=>{
+    const stab=STABILITY[r.provider]||70;
+    const divHi=DIVRATE[r.provider]?.hi||90;
+    if(sortMode==="commission")return r.rate;
+    if(sortMode==="balanced")return r.rate*0.6+(stab/100)*50*0.4;
+    if(sortMode==="stable")return divHi*0.5+stab*0.5;
+    return r.rate;
+  };
+
+  const filtered=useMemo(()=>{
+    let d=DATA;
+    if(search){const tokens=search.toLowerCase().trim().split(/\s+/).filter(Boolean);d=d.filter(r=>{const hay=`${r.provider} ${r.pZh} ${r.product} ${r.prdZh} ${r.cat} ${r.catZh}`.toLowerCase();return tokens.every(t=>hay.includes(t));});}
+    if(selProv.length)d=d.filter(r=>selProv.includes(r.provider));
+    if(selCat.length)d=d.filter(r=>selCat.includes(r.cat));
+    if(selFee==="推廣費率")d=d.filter(r=>r.isPromo);
+    if(selFee==="一般費率")d=d.filter(r=>!r.isPromo);
+    if(sortMode!=="commission"){
+      return [...d].sort((a,b)=>modeScore(b)-modeScore(a));
+    }
+    return [...d].sort((a,b)=>{let v=a[sortBy]>b[sortBy]?1:-1;return asc?v:-v;});
+  },[search,selProv,selCat,selFee,sortBy,asc,sortMode]);
+
+  const pages=Math.ceil(filtered.length/PAGE);
+  const paged=filtered.slice((page-1)*PAGE,page*PAGE);
+  const maxR=Math.max(...DATA.map(d=>d.rate));
+  const activeFltCount=selProv.length+selCat.length+(selFee?1:0);
+
+  const SB=({col,lbl})=>(
+    <button onClick={()=>{sortBy===col?setAsc(v=>!v):(setSortBy(col),setAsc(false))}} className="flex items-center gap-1 font-semibold text-slate-700 hover:text-blue-700 whitespace-nowrap text-xs">
+      {lbl}<span className="text-slate-400">{sortBy===col?(asc?"↑":"↓"):"⇅"}</span>
+    </button>
+  );
+
+  return(
+    <div>
+      {/* 任務3：推薦排序模式 */}
+      <div className="bg-white rounded-xl p-3 card-shadow mb-3 flex items-center gap-2 flex-wrap">
+        <span className="text-xs font-bold text-slate-500 shrink-0">排序模式：</span>
+        {[
+          {k:"commission",l:"💰 高佣金優先",tip:"依佣金費率由高到低"},
+          {k:"balanced",l:"⚖️ 平衡推薦",tip:"佣金60% + 公司穩定性40%"},
+          {k:"stable",l:"🛡 穩定優先",tip:"以紅利實現率 + 公司穩健度排序"},
+        ].map(m=>(
+          <button key={m.k} onClick={()=>{setSortMode(m.k);setPage(1);}} title={m.tip}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold border transition-all ${sortMode===m.k?"gradient-header text-white border-transparent":"border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
+            {m.l}
+          </button>
+        ))}
+        {sortMode!=="commission"&&<span className="text-xs text-slate-400 ml-auto">{sortMode==="balanced"?"佣金 × 0.6 ＋ 穩健 × 0.4":"紅利實現率 ＋ 公司穩健度"}排序中</span>}
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        {[
+          {l:"佣金費率記錄",v:filtered.length+"/"+DATA.length,s:"筆數據",c:"blue"},
+          {l:"保險公司",v:new Set(filtered.map(d=>d.provider)).size,s:"家公司",c:"indigo"},
+          {l:"最高費率",v:(filtered.length?Math.max(...filtered.map(d=>d.rate)):0).toFixed(2)+"%",s:"年度保費%",c:"green"},
+          {l:"已選對比",v:checked.length,s:"項產品",c:"amber"},
+        ].map(s=>(
+          <div key={s.l} className="bg-white rounded-xl p-4 card-shadow">
+            <div className="text-xs text-slate-500 mb-1">{s.l}</div>
+            <div className={`text-xl font-bold text-${s.c}-700`}>{s.v}</div>
+            <div className="text-xs text-slate-400">{s.s}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Search + Filter Bar */}
+      <div className="bg-white rounded-xl p-4 card-shadow mb-4">
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><IcSearch/></span>
+            <input value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="搜尋公司、產品名稱（中英文均可）…"
+              className="w-full pl-10 pr-4 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44,padding:"10px 10px 10px 40px"}}/>
+            {search&&<button onClick={()=>setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><IcX/></button>}
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <button onClick={()=>setShowFilter(v=>!v)}
+              className={`flex items-center gap-2 px-4 rounded-lg text-sm font-medium border transition-all ${showFilter?"bg-blue-600 text-white border-blue-600":"border-slate-200 text-slate-700"}`}
+              style={{minHeight:44}}>
+              <IcFilter/> 篩選 {activeFltCount>0&&<span className="bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">{activeFltCount}</span>}
+            </button>
+            {checked.length>=2&&(
+              <button onClick={()=>setShowCompare(true)} className="flex items-center gap-2 px-4 rounded-lg text-sm font-medium bg-emerald-600 text-white" style={{minHeight:44}}>
+                <IcCompare/> 對比({checked.length})
+              </button>
+            )}
+            {checked.length>0&&<button onClick={()=>setChecked([])} className="px-3 border border-slate-200 rounded-lg text-sm text-slate-600" style={{minHeight:44}}>清除</button>}
+          </div>
+        </div>
+
+        {/* Filter Drawer */}
+        {showFilter&&(
+          <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* 保險公司 */}
+            <div>
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">保險公司</div>
+              <div className="space-y-1">
+                {PROVIDERS.map(p=>(
+                  <label key={p} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-sm ${selProv.includes(p)?"bg-blue-50":""}`}>
+                    <input type="checkbox" checked={selProv.includes(p)} onChange={()=>{setSelProv(v=>v.includes(p)?v.filter(x=>x!==p):[...v,p]);setPage(1);}} className="accent-blue-600"/>
+                    <span style={{color:COLORS[p]||"#374151"}} className="font-medium">{p}</span>
+                    <span className="text-slate-400 text-xs ml-auto">{DATA.filter(d=>d.provider===p).length}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            {/* 產品類別 */}
+            <div>
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">產品類別</div>
+              <div className="space-y-1">
+                {CATS.map(c=>(
+                  <label key={c.en} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-sm ${selCat.includes(c.en)?"bg-blue-50":""}`}>
+                    <input type="checkbox" checked={selCat.includes(c.en)} onChange={()=>{setSelCat(v=>v.includes(c.en)?v.filter(x=>x!==c.en):[...v,c.en]);setPage(1);}} className="accent-blue-600"/>
+                    <div><div className="font-medium text-slate-700">{c.zh}</div><div className="text-xs text-slate-400">{c.en}</div></div>
+                  </label>
+                ))}
+              </div>
+            </div>
+            {/* 費用類型 */}
+            <div>
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">費用類型</div>
+              <div className="space-y-1">
+                {["全部類型",...FEE_TYPES].map(f=>(
+                  <label key={f} className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-sm ${(selFee===f||(f==="全部類型"&&!selFee))?"bg-blue-50 font-medium":""}`}>
+                    <input type="radio" name="feeType" checked={f==="全部類型"?!selFee:selFee===f} onChange={()=>{setSelFee(f==="全部類型"?"":f);setPage(1);}} className="accent-blue-600"/>
+                    {f==="推廣費率"?<span className="promo-badge">推廣費率</span>:<span className="text-slate-700">{f}</span>}
+                  </label>
+                ))}
+              </div>
+              {activeFltCount>0&&(
+                <button onClick={()=>{setSelProv([]);setSelCat([]);setSelFee("");}} className="mt-3 text-sm text-blue-600 hover:underline">清除全部篩選</button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* TABLE desktop */}
+      <div className="hidden md:block bg-white rounded-xl card-shadow overflow-hidden mb-4">
+        <div className="overflow-x-auto scrollbar-thin">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200">
+                <th className="px-3 py-3 w-8"><input type="checkbox" onChange={e=>setChecked(e.target.checked?paged.map(d=>d.id):[])} checked={paged.length>0&&paged.every(d=>checked.includes(d.id))} className="accent-blue-600"/></th>
+                <th className="px-3 py-3 text-left"><SB col="provider" lbl="保險公司"/></th>
+                <th className="px-3 py-3 text-left"><SB col="catZh" lbl="類別"/></th>
+                <th className="px-3 py-3 text-left"><SB col="product" lbl="產品名稱（中英）"/><span className="ml-2 text-slate-300 text-xs font-normal">點擊查看明細</span></th>
+                <th className="px-3 py-3 text-left"><SB col="term" lbl="繳費期"/></th>
+                <th className="px-3 py-3 text-left">投保年齡</th>
+                <th className="px-3 py-3 text-right"><SB col="rate" lbl="費率 %"/></th>
+              </tr>
+            </thead>
+            <tbody>
+              {paged.map((row,i)=>(
+                <tr key={row.id} className={`border-b border-slate-100 hover:bg-blue-50 transition-colors cursor-pointer ${i%2===0?"":"bg-slate-50/30"}`} onClick={()=>setSelProd(row)}>
+                  <td className="px-3 py-3" onClick={e=>e.stopPropagation()}><input type="checkbox" checked={checked.includes(row.id)} onChange={()=>setChecked(v=>v.includes(row.id)?v.filter(x=>x!==row.id):[...v,row.id])} className="accent-blue-600"/></td>
+                  <td className="px-3 py-3">
+                    <div className="flex flex-col gap-1">
+                      <span className="provider-chip text-xs" style={{color:COLORS[row.provider]||"#374151",borderColor:COLORS[row.provider]||"#374151"}}>{row.pZh}</span>
+                      {(()=>{const d=DIVRATE[row.provider];if(!d)return null;const ok=d.hi>=95,warn=d.hi>=80;return(<span className={`text-xs px-1.5 py-0.5 rounded font-semibold self-start ${ok?"bg-green-100 text-green-700":warn?"bg-amber-100 text-amber-700":"bg-red-100 text-red-700"}`}>實現率 {d.lo}–{d.hi}%</span>);})()}
+                    </div>
+                  </td>
+                  <td className="px-3 py-3">
+                    <div className="text-xs font-medium text-slate-700">{row.catZh}</div>
+                    <div className="text-xs text-slate-400">{row.cat}</div>
+                  </td>
+                  <td className="px-3 py-3">
+                    <div className="font-semibold text-slate-800">{row.product}</div>
+                    <div className="text-xs text-blue-600">{row.prdZh}</div>
+                    {row.rateNote&&<div className="text-xs text-amber-600 mt-0.5">ⓘ {row.rateNote}</div>}
+                  </td>
+                  <td className="px-3 py-3 text-slate-600 text-xs">{row.term}</td>
+                  <td className="px-3 py-3 text-slate-500 text-xs">{row.issueAge}</td>
+                  <td className="px-3 py-3 text-right">
+                    <div className="flex flex-col items-end gap-1">
+                      <div className="flex items-center gap-2">
+                        {row.isPromo&&<span className="promo-badge">推廣</span>}
+                        <span className="font-black text-blue-700 text-base">{row.rate.toFixed(3)}%</span>
+                      </div>
+                      <div className="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div className="rate-bar" style={{width:`${(row.rate/maxR)*100}%`,background:COLORS[row.provider]||"#3B82F6"}}/>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {paged.length===0&&<tr><td colSpan="7" className="text-center py-12 text-slate-400">無符合條件的資料</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* CARDS mobile */}
+      <div className="md:hidden space-y-3 mb-4">
+        {paged.map(row=>(
+          <div key={row.id} className="bg-white rounded-xl p-4 card-shadow card-hover cursor-pointer" onClick={()=>setSelProd(row)}>
+            <div className="flex justify-between items-start mb-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <input type="checkbox" checked={checked.includes(row.id)} onChange={e=>{e.stopPropagation();setChecked(v=>v.includes(row.id)?v.filter(x=>x!==row.id):[...v,row.id]);}} onClick={e=>e.stopPropagation()} className="accent-blue-600 w-4 h-4"/>
+                <span className="provider-chip text-xs" style={{color:COLORS[row.provider],borderColor:COLORS[row.provider]}}>{row.pZh}</span>
+                {(()=>{const d=DIVRATE[row.provider];if(!d)return null;const ok=d.hi>=95,warn=d.hi>=80;return(<span className={`text-xs px-1.5 py-0.5 rounded font-semibold ${ok?"bg-green-100 text-green-700":warn?"bg-amber-100 text-amber-700":"bg-red-100 text-red-700"}`}>實現率{d.lo}–{d.hi}%</span>);})()}
+              </div>
+              <div className="text-right">
+                {row.isPromo&&<div className="promo-badge mb-1">推廣</div>}
+                <div className="text-2xl font-black text-blue-700">{row.rate.toFixed(3)}%</div>
+              </div>
+            </div>
+            <div className="font-semibold text-slate-800">{row.product}</div>
+            <div className="text-sm text-blue-600 mb-2">{row.prdZh}</div>
+            <div className="bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
+              <div className="rate-bar" style={{width:`${(row.rate/maxR)*100}%`,background:COLORS[row.provider]}}/>
+            </div>
+            <div className="flex flex-wrap gap-1.5 text-xs">
+              <span className="bg-slate-100 text-slate-600 px-2 py-1 rounded-full">{row.catZh}</span>
+              <span className="bg-blue-50 text-blue-700 px-2 py-1 rounded-full">繳費期：{row.term}</span>
+              {row.issueAge!=="—"&&<span className="bg-green-50 text-green-700 px-2 py-1 rounded-full">年齡：{row.issueAge}</span>}
+              {row.rateNote&&<span className="bg-amber-50 text-amber-700 px-2 py-1 rounded-full">{row.rateNote}</span>}
+            </div>
+          </div>
+        ))}
+        {paged.length===0&&<div className="text-center py-12 text-slate-400 bg-white rounded-xl">無符合條件的資料</div>}
+      </div>
+
+      {/* Pagination */}
+      {pages>1&&(
+        <div className="flex items-center justify-between bg-white rounded-xl p-4 card-shadow">
+          <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1} className="px-4 py-2 border border-slate-200 rounded-lg text-sm disabled:opacity-40" style={{minHeight:44}}>上一頁</button>
+          <span className="text-sm text-slate-600">第 {page} / {pages} 頁 · 共 {filtered.length} 筆</span>
+          <button onClick={()=>setPage(p=>Math.min(pages,p+1))} disabled={page===pages} className="px-4 py-2 border border-slate-200 rounded-lg text-sm disabled:opacity-40" style={{minHeight:44}}>下一頁</button>
+        </div>
+      )}
+
+      {showCompare&&<CompareModal ids={checked} onClose={()=>setShowCompare(false)}/>}
+      {selProd&&<ProductDetailModal row={selProd} onClose={()=>setSelProd(null)}/>}
+    </div>
+  );
+}
+
+// ── PRODUCT EXPORT CARD (portal target, white bg, for html2canvas) ─────
+function ProdExportCard({exportRef,row,color}){
+  const d=DIVRATE[row.provider];
+  const ok=d&&d.hi>=95,warn=d&&d.hi>=80;
+  return(
+    <div ref={exportRef} style={{width:660,background:"#fff",fontFamily:"system-ui,sans-serif",borderRadius:14,overflow:"hidden",boxShadow:"0 4px 16px rgba(0,0,0,.12)"}}>
+      <div style={{background:`linear-gradient(135deg,${color}CC,${color})`,color:"#fff",padding:"20px 24px"}}>
+        <div style={{fontSize:10,opacity:.7,marginBottom:4}}>{row.pZh} · {row.catZh}</div>
+        <div style={{fontSize:20,fontWeight:900,lineHeight:1.2}}>{row.product}</div>
+        <div style={{fontSize:13,opacity:.8,marginTop:3}}>{row.prdZh}</div>
+        <div style={{marginTop:8,display:"flex",gap:8,flexWrap:"wrap"}}>
+          {[`繳費期 ${row.term}`,row.issueAge!=="—"?`投保年齡 ${row.issueAge}`:"",row.isPromo?"推廣費率":"一般費率",`生效 ${row.eff}`].filter(Boolean).map((t,i)=>(
+            <span key={i} style={{background:"rgba(255,255,255,.18)",borderRadius:999,padding:"2px 9px",fontSize:10}}>{t}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{padding:"16px 24px",display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px solid #F1F5F9"}}>
+        <div>
+          <div style={{fontSize:10,color:"#94A3B8"}}>年度保費佣金比率</div>
+          <div style={{fontSize:38,fontWeight:900,color:color,lineHeight:1}}>{row.rate.toFixed(3)}%</div>
+        </div>
+        {d&&(
+          <div style={{textAlign:"right"}}>
+            <div style={{fontSize:10,color:"#94A3B8",marginBottom:4}}>紅利實現率（近3年）</div>
+            <div style={{fontSize:18,fontWeight:800,color:ok?"#059669":warn?"#D97706":"#DC2626"}}>{d.lo}–{d.hi}%</div>
+          </div>
+        )}
+      </div>
+      <div style={{padding:"10px 24px 16px",background:"#FFF7ED",borderBottom:"1px solid #FDE68A"}}>
+        <div style={{fontSize:9,color:"#92400E",lineHeight:1.5}}>⚠️ 本卡片僅供業務員內部參考，非正式保單文件。港保須親赴香港簽約，非保證紅利依實際投資表現而定，匯率波動可能影響最終收益。</div>
+      </div>
+      <div style={{padding:"8px 24px",display:"flex",justifyContent:"space-between",background:"#F8FAFC"}}>
+        <div style={{fontSize:9,color:"#94A3B8"}}>港險專家助手 · GTIB</div>
+        <div style={{fontSize:9,color:"#94A3B8"}}>{new Date().toLocaleDateString("zh-TW")}</div>
+      </div>
+    </div>
+  );
+}
+
+// ── PRODUCT DETAIL MODAL ───────────────────────────────────────
+function ProductDetailModal({row,onClose}){
+  const allRows=DATA.filter(d=>d.product===row.product);
+  const terms=[...new Set(allRows.map(d=>d.term))];
+  const maxRate=Math.max(...allRows.map(d=>d.rate));
+  const globalMax=Math.max(...DATA.map(d=>d.rate));
+  const color=COLORS[row.provider]||"#3B82F6";
+  const [chartRate,setChartRate]=useState(7);
+  const [showProdExport,setShowProdExport]=useState(false);
+  const prodExportRef=useRef(null);
+
+  const exportProdPNG=useCallback(async()=>{
+    if(!prodExportRef.current||!window.html2canvas){alert("截圖功能載入中，請稍後再試");return;}
+    const el=prodExportRef.current;
+    const canvas=await window.html2canvas(el,{
+      scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,
+      x:0,y:0,width:el.offsetWidth,height:el.offsetHeight,
+      windowWidth:el.offsetWidth,windowHeight:el.offsetHeight,
+    });
+    const link=document.createElement("a");
+    link.download=`產品明細_${row.product.replace(/\s+/g,"_")}.png`;
+    link.href=canvas.toDataURL("image/png");link.click();
+  },[row]);
+
+  const parseNote=(note)=>{
+    if(!note)return null;
+    return note.split('+').map(p=>p.trim());
+  };
+
+  const sortAge=(a,b)=>{
+    const n=s=>{const m=s.match(/\d+/);return m?parseInt(m[0]):0;};
+    return n(a.issueAge)-n(b.issueAge);
+  };
+
+  return(
+    <>
+      {ReactDOM.createPortal(
+        <div aria-hidden="true" style={{position:"fixed",top:0,left:"-9999px",zIndex:-9999,pointerEvents:"none",background:"#fff",lineHeight:"normal"}}>
+          <ProdExportCard exportRef={prodExportRef} row={row} color={color}/>
+        </div>,
+        document.body
+      )}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-60" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto scrollbar-thin" onClick={e=>e.stopPropagation()}>
+        {/* Header */}
+        <div className="gradient-header text-white p-5 rounded-t-2xl flex justify-between items-start">
+          <div className="flex-1 pr-3">
+            <div className="font-bold text-lg leading-snug">{row.product}</div>
+            <div className="text-blue-200 text-sm mt-0.5">{row.prdZh}</div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              <span className="inline-block border border-white border-opacity-50 text-white text-xs px-2.5 py-0.5 rounded-full">{row.pZh}</span>
+              <span className="inline-block border border-white border-opacity-50 text-white text-xs px-2.5 py-0.5 rounded-full">{row.catZh}</span>
+              {row.isPromo&&<span className="promo-badge">推廣費率</span>}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5 shrink-0">
+            <button onClick={onClose} className="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg self-end"><IcX/></button>
+            <button onClick={()=>setShowProdExport(v=>!v)} className="bg-emerald-500 hover:bg-emerald-400 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">🖼 輸出圖片</button>
+          </div>
+        </div>
+
+        {/* 產品圖片輸出面板 */}
+        {showProdExport&&(
+          <div className="bg-slate-100 border-b border-slate-200 p-4">
+            <div className="text-xs font-bold text-slate-600 mb-3">📱 產品說明卡預覽（可傳 LINE / WhatsApp）</div>
+            {/* 預覽：縮放顯示，無 ref，不影響截圖 */}
+            <div className="overflow-x-auto mb-3">
+              <div style={{transform:"scale(0.72)",transformOrigin:"top left",marginBottom:"-22%",display:"inline-block"}}>
+                <ProdExportCard row={row} color={color}/>
+              </div>
+            </div>
+            <button onClick={exportProdPNG} className="w-full py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+              ⬇ 下載產品說明卡 PNG
+            </button>
+          </div>
+        )}
+
+        <div className="p-5 space-y-4">
+          {/* Overview bar */}
+          <div className="bg-slate-50 rounded-xl p-4">
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">各繳費期費率總覽</div>
+            {terms.map(term=>{
+              const tRows=allRows.filter(d=>d.term===term);
+              const hi=Math.max(...tRows.map(d=>d.rate));
+              const lo=Math.min(...tRows.map(d=>d.rate));
+              return(
+                <div key={term} className="flex items-center gap-3 mb-2 last:mb-0">
+                  <div className="text-xs text-slate-600 w-28 shrink-0 font-medium">繳{term}年期</div>
+                  <div className="flex-1">
+                    <div className="bg-slate-200 rounded-full h-3 overflow-hidden">
+                      <div style={{width:`${(hi/globalMax)*100}%`,background:color,height:"100%",borderRadius:"9px",transition:"width .6s"}}/>
+                    </div>
+                  </div>
+                  <div className="text-xs font-black w-28 text-right" style={{color}}>
+                    {lo===hi?`${hi.toFixed(3)}%`:`${lo.toFixed(3)}–${hi.toFixed(3)}%`}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Per-term detail */}
+          {terms.map(term=>{
+            const tRows=[...allRows.filter(d=>d.term===term)].sort(sortAge);
+            const termMax=Math.max(...tRows.map(d=>d.rate));
+            const noteRow=tRows.find(d=>d.rateNote);
+            const parts=parseNote(noteRow?.rateNote);
+            return(
+              <div key={term} className="border border-slate-200 rounded-xl overflow-hidden">
+                <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                  <div className="font-semibold text-slate-700 text-sm">繳費期：{term}</div>
+                  <div className="text-xs text-slate-500">{tRows.length} 個年齡段</div>
+                </div>
+
+                {parts&&(
+                  <div className="px-4 py-3 bg-amber-50 border-b border-amber-100">
+                    <div className="text-xs font-bold text-amber-700 mb-2">📋 年度佣金拆分明細：</div>
+                    <div className="flex flex-wrap gap-2">
+                      {parts.map((p,i)=>(
+                        <span key={i} className="bg-white border border-amber-200 text-amber-800 px-2.5 py-1 rounded-lg text-xs font-medium">{p}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="divide-y divide-slate-100">
+                  {tRows.map(r=>(
+                    <div key={r.id} className="px-4 py-3 flex items-center gap-3 hover:bg-slate-50 transition-colors">
+                      <div className="text-xs text-slate-500 w-20 shrink-0">
+                        <span className="font-medium text-slate-700">年齡</span><br/>{r.issueAge}
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-xs text-slate-500">年度佣金比率（% 年繳保費）</span>
+                          <span className="font-black text-lg leading-none" style={{color}}>{r.rate.toFixed(3)}%</span>
+                        </div>
+                        <div className="bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                          <div style={{width:`${(r.rate/maxRate)*100}%`,background:color,height:"100%",borderRadius:"9px",transition:"width .6s ease"}}/>
+                        </div>
+                      </div>
+                      {r.rate===termMax&&tRows.length>1&&(
+                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full shrink-0 font-medium">最高</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* 任務1：現金流 / 回本曲線 */}
+          {(()=>{
+            const numTerm=parseInt(terms[0])||5;
+            const annualPrem=100000;
+            const cf=calcCashFlow(numTerm,annualPrem,chartRate);
+            const maxVal=Math.max(...cf.data.map(d=>d.cv));
+            const W=320,H=140,PX=8,PY=8;
+            const xScale=yr=>(yr/30)*(W-PX*2)+PX;
+            const yScale=v=>H-PY-(v/maxVal)*(H-PY*2);
+            const toPath=arr=>{
+              return arr.map((d,i)=>`${i===0?"M":"L"}${xScale(d.yr).toFixed(1)},${yScale(d[Object.keys(d)[1]]).toFixed(1)}`).join(" ");
+            };
+            const cvPath=toPath(cf.data.map(d=>({yr:d.yr,v:d.cv})));
+            const invPath=toPath(cf.data.map(d=>({yr:d.yr,v:d.inv})));
+            return(
+              <div className="border border-blue-200 bg-blue-50 rounded-xl overflow-hidden">
+                <div className="px-4 py-3 bg-blue-700 text-white flex items-center justify-between">
+                  <div className="font-bold text-sm">📈 現金價值 / 回本曲線（試算）</div>
+                  <div className="flex gap-1">
+                    {[6,7,8].map(r=>(
+                      <button key={r} onClick={()=>setChartRate(r)}
+                        className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${chartRate===r?"bg-white text-blue-700":"bg-blue-600 hover:bg-blue-500 text-white"}`}>
+                        {r}%
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="p-4">
+                  {/* SVG chart */}
+                  <div className="overflow-x-auto">
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",maxWidth:W,display:"block",margin:"0 auto"}}>
+                      {/* Grid lines */}
+                      {[0.25,0.5,0.75,1.0].map(f=>(
+                        <line key={f} x1={PX} y1={yScale(maxVal*f)} x2={W-PX} y2={yScale(maxVal*f)} stroke="#E2E8F0" strokeWidth="0.5"/>
+                      ))}
+                      {/* Breakeven vertical */}
+                      {cf.breakeven&&<line x1={xScale(cf.breakeven)} y1={PY} x2={xScale(cf.breakeven)} y2={H-PY} stroke="#10B981" strokeWidth="1" strokeDasharray="3,2"/>}
+                      {/* Invested line */}
+                      <path d={invPath} fill="none" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4,2"/>
+                      {/* CV line */}
+                      <path d={cvPath} fill="none" stroke={color} strokeWidth="2"/>
+                      {/* Breakeven label */}
+                      {cf.breakeven&&(
+                        <text x={xScale(cf.breakeven)+3} y={PY+10} fontSize="7" fill="#059669" fontWeight="bold">回本 {cf.breakeven}年</text>
+                      )}
+                      {/* Axis labels */}
+                      <text x={PX} y={H} fontSize="7" fill="#94A3B8">1年</text>
+                      <text x={xScale(10)-6} y={H} fontSize="7" fill="#94A3B8">10年</text>
+                      <text x={xScale(20)-6} y={H} fontSize="7" fill="#94A3B8">20年</text>
+                      <text x={xScale(30)-10} y={H} fontSize="7" fill="#94A3B8">30年</text>
+                    </svg>
+                  </div>
+                  <div className="flex gap-2 mt-2 text-xs">
+                    <span className="flex items-center gap-1"><span style={{display:"inline-block",width:16,height:2,background:color,borderRadius:1}}/>現金價值</span>
+                    <span className="flex items-center gap-1"><span style={{display:"inline-block",width:16,height:2,background:"#94A3B8",borderRadius:1}}/>已繳保費</span>
+                    <span className="flex items-center gap-1 text-emerald-600">⬥ 回本點</span>
+                  </div>
+                  {/* Key metrics */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
+                    {[
+                      {l:"預計回本",v:cf.breakeven?`第 ${cf.breakeven} 年`:"30年+",c:"emerald"},
+                      {l:"10年現金值",v:cf.cv10?(cf.cv10/annualPrem).toFixed(1)+"倍":"—",c:"blue"},
+                      {l:"20年現金值",v:cf.cv20?(cf.cv20/annualPrem).toFixed(1)+"倍":"—",c:"indigo"},
+                      {l:"簡估IRR",v:cf.irr.toFixed(2)+"%",c:"purple"},
+                    ].map(m=>(
+                      <div key={m.l} className={`bg-${m.c}-50 border border-${m.c}-200 rounded-lg p-2 text-center`}>
+                        <div className="text-xs text-slate-500">{m.l}</div>
+                        <div className={`font-black text-sm text-${m.c}-700`}>{m.v}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-2 text-xs text-slate-400">假設報酬率 {chartRate}%，年繳 HKD 100,000，僅供說明用途，非保證值。</div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* 任務5：強制風險揭露（不可關閉） */}
+          <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 text-xs text-red-800 space-y-1">
+            <div className="font-bold text-red-700 mb-2">⚠️ 重要風險揭露（必讀）</div>
+            <div>• <strong>匯率風險：</strong>保單以港幣或美元計價，台幣兌換存在匯率波動風險，實際價值可能因匯率變動而增減。</div>
+            <div>• <strong>非保證紅利：</strong>分紅保單的非保證部分（含終期紅利）依保險公司實際投資表現而定，不保證與說明書一致。紅利實現率可能低於100%。</div>
+            <div>• <strong>必須親赴香港簽約：</strong>依香港保監局規定，所有投保流程須在香港境內完成，台灣境內簽約之保單不受香港法律保護。</div>
+            <div>• <strong>早期退保風險：</strong>保單初期現金價值遠低於已繳保費，提前退保可能蒙受重大損失。</div>
+          </div>
+
+          <div className="text-center text-xs text-slate-400 pt-1">
+            點擊背景或右上角 × 關閉 · 生效日期：{row.eff}
+          </div>
+        </div>
+      </div>
+    </div>
+    </>
+  );
+}
+
+// ── COMPARE MODAL ──────────────────────────────────────────────
+function CompareModal({ids,onClose}){
+  const items=DATA.filter(d=>ids.includes(d.id));
+  const max=Math.max(...items.map(d=>d.rate));
+  return(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto scrollbar-thin" onClick={e=>e.stopPropagation()}>
+        <div className="gradient-header text-white p-5 rounded-t-2xl flex justify-between items-center">
+          <div><div className="font-bold text-lg">產品橫向比較</div><div className="text-blue-200 text-sm">已選 {items.length} 項產品</div></div>
+          <button onClick={onClose} className="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg"><IcX/></button>
+        </div>
+        <div className="p-5 overflow-x-auto">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="bg-slate-50">
+                <th className="p-3 border border-slate-200 text-left w-28 text-slate-600">項目</th>
+                {items.map(r=>(
+                  <th key={r.id} className="p-3 border border-slate-200 text-center">
+                    <span className="provider-chip text-xs" style={{color:COLORS[r.provider],borderColor:COLORS[r.provider]}}>{r.pZh}</span>
+                    <div className="font-semibold text-slate-800 text-xs mt-1">{r.product}</div>
+                    <div className="text-blue-600 text-xs">{r.prdZh}</div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                {l:"類別（中）",f:r=>r.catZh},{l:"類別（英）",f:r=>r.cat},
+                {l:"繳費期",f:r=>r.term},{l:"投保年齡",f:r=>r.issueAge},
+                {l:"費用類型",f:r=>r.isPromo?"推廣費率":"一般費率"},
+                {l:"生效日期",f:r=>r.eff},
+                {l:"費率",f:r=>(
+                  <div>
+                    <div className={`font-black text-2xl ${r.rate===max?"text-emerald-600":"text-blue-700"}`}>{r.rate.toFixed(3)}%</div>
+                    {r.rate===max&&<div className="text-xs text-emerald-600 font-medium">🏆 最高</div>}
+                    <div className="mt-1 bg-slate-100 rounded-full h-2 overflow-hidden"><div className="rate-bar" style={{width:`${(r.rate/max)*100}%`,background:COLORS[r.provider]}}/></div>
+                    {r.rateNote&&<div className="text-xs text-slate-400 mt-1">{r.rateNote}</div>}
+                  </div>
+                )},
+              ].map(row=>(
+                <tr key={row.l} className="hover:bg-blue-50">
+                  <td className="p-3 border border-slate-200 font-medium text-slate-600 bg-slate-50">{row.l}</td>
+                  {items.map(r=>(
+                    <td key={r.id} className="p-3 border border-slate-200 text-center">
+                      {typeof row.f(r)==="object"?row.f(r):row.f(r)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── AI TAB ────────────────────────────────────────────────────
+function AITab(){
+  const [f,setF]=useState({name:"",age:"",gender:"",budget:"",currency:"HKD",family:"",job:"",health:"",needs:[],payTerm:"",notes:""});
+  const [report,setReport]=useState(null);
+  const [loading,setLoading]=useState(false);
+  const [showExport,setShowExport]=useState(false);
+  const [aiSelProd,setAiSelProd]=useState(null);
+  const [copiedIdx,setCopiedIdx]=useState(null);
+
+  const copyProd=(txt,i)=>{navigator.clipboard.writeText(txt).then(()=>{setCopiedIdx(i);setTimeout(()=>setCopiedIdx(null),1500);});};
+  const openFromAI=(prod)=>{const found=DATA.find(d=>prod.includes(d.product)&&d.product.length>5);if(found)setAiSelProd(found);};
+
+  const NEEDS=[{k:"savings",l:"儲蓄理財"},{k:"ci",l:"危疾保障"},{k:"medical",l:"醫療保險"},{k:"life",l:"終身壽險"},{k:"annuity",l:"年金退休"},{k:"ul",l:"萬用壽險"}];
+  const FAMILY_OPTS=["單身","已婚無小孩","已婚有小孩","單親家庭","退休人士"];
+  const HEALTH_OPTS=["健康良好","輕微病史","有慢性病","近期手術/住院","吸煙者"];
+
+  const upd=(k,v)=>setF(prev=>({...prev,[k]:v}));
+  const toggleNeed=k=>upd("needs",f.needs.includes(k)?f.needs.filter(x=>x!==k):[...f.needs,k]);
+
+  const generate=()=>{
+    if(!f.name||!f.age||!f.gender||!f.budget||f.needs.length===0){alert("請填寫必填項目（姓名、年齡、性別、預算及保障需求）");return;}
+    setLoading(true);
+    setTimeout(()=>{setReport(buildReport(f));setLoading(false);},1800);
+  };
+
+  const buildReport=(f)=>{
+    const age=parseInt(f.age);
+    const recs=[];
+    if(f.needs.includes("savings")){
+      recs.push({rank:1,prov:"安達香港 Chubb HK",prod:"MyLegacy 5 - Blossom 傳承守創 5",cat:"儲蓄型壽險",term:"5年",rate:49.552,isPromo:true,
+        reason:`${f.name}以儲蓄增值為目標，安達 MyLegacy 5（5年期、年齡0-64）推廣費率高達49.6%，為市場頂尖水準，適合${f.age}歲客戶。`,tag:"儲蓄最高費率"});
+      recs.push({rank:2,prov:"忠利 Generali",prod:"LionTycoon Beyond 2 跨越創富保 2",cat:"儲蓄型壽險",term:"5年",rate:44.100,isPromo:true,
+        reason:"忠利 LionTycoon Beyond 2（5年期）費率44.1%，資金靈活性高，適合中長期儲蓄規劃。",tag:"靈活儲蓄"});
+    }
+    if(f.needs.includes("ci")){
+      if(age<=50){
+        recs.push({rank:recs.length+1,prov:"永明香港 SunLife HK",prod:"SunWell Essential Care 萬家康安心保",cat:"危疾保障",term:"25年",rate:75.000,isPromo:false,
+          reason:`${f.age}歲是建立危疾保障的黃金時期，永明 SunWell Essential Care（25年期）費率高達75%，市場最高危疾費率，長期保障穩健。`,tag:"危疾最高費率"});
+      }else{
+        recs.push({rank:recs.length+1,prov:"周大福人壽 CTF Life",prod:"Protect Starter 「普護易」危疾保障",cat:"危疾保障",term:"10年",rate:53.500,isPromo:false,
+          reason:"入門型危疾計劃，保費合理，適合預算有限或年齡較高的客戶，周大福品牌認受性高。",tag:"入門危疾首選"});
+      }
+    }
+    if(f.needs.includes("medical")){
+      recs.push({rank:recs.length+1,prov:"安盛香港 AXA HK",prod:"GlobalReach Medical 臻尚環球醫療保障",cat:"醫療保險",term:"每年續保",rate:25.600,isPromo:false,
+        reason:"安盛環球醫療保障費率25.6%，覆蓋全球，適合有出行需求或追求高端醫療保障的客戶。",tag:"環球醫療高費率"});
+      recs.push({rank:recs.length+1,prov:"富衛香港 FWD HK",prod:"vPrime Signature 疇衛您 (豪華版)",cat:"醫療保險",term:"每年續保",rate:11.500,isPromo:true,
+        reason:"富衛 vPrime Signature 推廣費率11.5%，全面醫療覆蓋，產品設計年輕化，適合30-50歲客群。",tag:"全面醫療覆蓋"});
+    }
+    if(f.needs.includes("life")){
+      recs.push({rank:recs.length+1,prov:"忠利 Generali",prod:"LionPatron 摯愛相伴",cat:"終身壽險",term:"10年",rate:43.889,isPromo:true,
+        reason:f.family.includes("小孩")?"客戶有家庭責任，忠利 LionPatron（10年期）終身壽險費率43.9%，保障家人生活，同時具備儲蓄成分。":"忠利 LionPatron（10年期）終身壽險費率43.9%，終身保障，高費率高性價比。",tag:"終身壽險首選"});
+      recs.push({rank:recs.length+1,prov:"安盛香港 AXA HK",prod:"Fortune Protector (USD) 惠未來 (美元)",cat:"終身壽險",term:"20年",rate:66.029,isPromo:false,
+        reason:"安盛 Fortune Protector USD（20年期）費率66%，美元計價，適合有外幣需求的高淨值客戶，傳承規劃首選。",tag:"美元計價傳承"});
+    }
+    if(f.needs.includes("annuity")){
+      recs.push({rank:recs.length+1,prov:"永明香港 SunLife HK",prod:"Foresight Deferred Annuity 豐碩延期年金",cat:"年金",term:"10年（保障≥25年）",rate:33.600,isPromo:false,
+        reason:age>45?"客戶接近退休年齡，永明豐碩延期年金提供穩定退休收入，33.6%費率，適合中長期退休規劃。":"趁年輕開始規劃退休，永明豐碩延期年金33.6%費率，長期複利增值效果顯著。",tag:"退休規劃年金"});
+    }
+    if(f.needs.includes("ul")){
+      recs.push({rank:recs.length+1,prov:"永明香港 SunLife HK",prod:"SunRise 2 (8-pay) 永耀萬用壽險 2",cat:"萬用壽險",term:"8年",rate:64.500,isPromo:false,
+        reason:"永明 SunRise 2（8年繳）萬用壽險費率高達64.5%，架構靈活，保費投資分離，適合高淨值傳承客戶。",tag:"高淨值傳承工具"});
+    }
+    // 任務4：口語話術生成
+    const hasKids=f.family.includes("小孩");
+    const isRetired=f.family.includes("退休");
+    const budgetNum=Number((f.budget||"0").replace(/,/g,""));
+    const isHighNet=budgetNum>=200000;
+    const scripts=[];
+
+    if(f.needs.includes("savings")||f.needs.includes("ul")){
+      if(hasKids){
+        scripts.push(`「${f.name}，你現在最重要的事情，不是賺更多，而是讓已經賺的錢安全增值，然後有一天可以把它完整傳給你的孩子。港保的儲蓄計劃就是做這件事的，保費繳完之後什麼都不用管，錢自己在那裡複利滾大，而且完全在你名下。」`);
+      }else if(isRetired){
+        scripts.push(`「${f.name}，你現在存的錢，放在銀行定存的話，利率連通貨膨脹都跑不贏。港保的儲蓄計劃複利大概7%上下，10年就翻一倍，而且用美元計價，不怕台幣貶值，退休生活更有保障。」`);
+      }else{
+        scripts.push(`「${f.name}，同樣一筆錢，放台灣要24年才能翻倍，放港保大概10年就到了。你只是把錢放在更有效率的地方，而且保本、保證拿得回來，這個邏輯你應該很容易理解吧？」`);
+      }
+    }
+
+    if(f.needs.includes("ci")||f.needs.includes("medical")){
+      scripts.push(`「${f.name}，${f.age}歲是做危疾規劃最划算的時候。你保費最低，但未來如果真的出事，理賠金可以讓你選最好的醫療、不用為錢煩惱。我有個客戶跟你差不多年紀，去年就理賠了，那筆錢讓他完全安心治療，這就是港保設計的初衷——不是你會生病，而是萬一發生的時候，你要有選擇的權利。」`);
+    }
+
+    if(f.needs.includes("annuity")||f.needs.includes("life")){
+      const extra=hasKids?"你的孩子會因此多了一份保障":"你未來的生活會因此多了一份底氣";
+      scripts.push(`「${f.name}，退休規劃這件事，晚一年開始就是少一年複利。現在每年存${f.budget||"一筆錢"}，${f.age+20}歲時賬戶裡的數字會讓你很驚訝。更重要的是，這筆錢是你的、跟任何人無關，用美元保存，${extra}。現在做，10年後你會謝謝自己。」`);
+    }
+
+    if(scripts.length===0){
+      scripts.push(`「${f.name}，我做這行最常聽到的一句話是：『早知道當初就買了』。我不希望你以後說這句話。你現在${f.age}歲，保費最低、選擇最多，這個窗口不會一直開著，我們今天先把架構定好，其他細節可以慢慢調整。」`);
+    }
+
+    const seen=new Set();
+    return{
+      name:f.name,age:f.age,gender:f.gender,budget:`${f.currency} ${Number((f.budget||"0").replace(/,/g,"")).toLocaleString()}`,
+      family:f.family,job:f.job,health:f.health,payTerm:f.payTerm||"不限",
+      needs:f.needs.map(k=>NEEDS.find(n=>n.k===k)?.l).join("、"),
+      notes:f.notes,
+      recs:recs.filter(r=>{if(seen.has(r.prod))return false;seen.add(r.prod);return true;}).slice(0,6),
+      scripts,
+      date:new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric"})
+    };
+  };
+
+  return(
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+      {aiSelProd&&<ProductDetailModal row={aiSelProd} onClose={()=>setAiSelProd(null)}/>}
+      {/* Form */}
+      <div className="lg:col-span-2">
+        <div className="bg-white rounded-xl card-shadow p-5 sticky top-20">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-10 h-10 gradient-header rounded-xl flex items-center justify-center text-white text-lg">🤖</div>
+            <div><div className="font-bold text-slate-800">AI 智慧保險建議書</div><div className="text-xs text-slate-500">輸入客戶資料，自動生成專業報告</div></div>
+          </div>
+          <div className="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wide">客戶基本資訊</div>
+          <div className="space-y-3">
+            {/* Row 1: name */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">客戶姓名 *</label>
+              <input value={f.name} onChange={e=>upd("name",e.target.value)} placeholder="請輸入客戶姓名" className="w-full border border-slate-200 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44,padding:"10px 12px"}}/>
+            </div>
+            {/* Row 2: age + gender */}
+            <div className="grid grid-cols-3 gap-2">
+              <div className="col-span-1">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">年齡 *</label>
+                <input value={f.age} onChange={e=>upd("age",e.target.value)} type="number" min="0" max="80" placeholder="例如：35" className="w-full border border-slate-200 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44,padding:"10px 12px"}}/>
+              </div>
+              <div className="col-span-2">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">性別 *</label>
+                <div className="flex gap-2">
+                  {["男","女"].map(g=>(
+                    <button key={g} onClick={()=>upd("gender",g)} className={`flex-1 rounded-lg text-sm font-medium border transition-all ${f.gender===g?"bg-blue-600 border-blue-600 text-white":"border-slate-200 text-slate-700"}`} style={{minHeight:44}}>{g}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {/* Row 3: budget + currency */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">年度預算 *</label>
+              <div className="flex gap-2">
+                <select value={f.currency} onChange={e=>upd("currency",e.target.value)} className="border border-slate-200 rounded-lg px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44}}>
+                  <option>HKD</option><option>USD</option>
+                </select>
+                <input value={f.budget} onChange={e=>upd("budget",e.target.value)} placeholder="例如：50000" className="flex-1 border border-slate-200 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44,padding:"10px 12px"}}/>
+              </div>
+            </div>
+            {/* Row 4: family + job */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">家庭狀況 *</label>
+                <select value={f.family} onChange={e=>upd("family",e.target.value)} className="w-full border border-slate-200 rounded-lg px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44}}>
+                  <option value="">請選擇</option>
+                  {FAMILY_OPTS.map(o=><option key={o}>{o}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">職業</label>
+                <input value={f.job} onChange={e=>upd("job",e.target.value)} placeholder="例如：工程師" className="w-full border border-slate-200 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44,padding:"10px 12px"}}/>
+              </div>
+            </div>
+            {/* Row 5: health */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">健康狀況 *</label>
+              <select value={f.health} onChange={e=>upd("health",e.target.value)} className="w-full border border-slate-200 rounded-lg px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44}}>
+                <option value="">請選擇</option>
+                {HEALTH_OPTS.map(o=><option key={o}>{o}</option>)}
+              </select>
+            </div>
+            {/* Needs */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-2">保險需求類型 * （可多選）</label>
+              <div className="grid grid-cols-2 gap-2">
+                {NEEDS.map(n=>(
+                  <button key={n.k} onClick={()=>toggleNeed(n.k)} className={`px-3 rounded-lg text-sm font-medium border transition-all text-left ${f.needs.includes(n.k)?"bg-blue-600 border-blue-600 text-white":"border-slate-200 text-slate-700 hover:bg-slate-50"}`} style={{minHeight:44,padding:"10px 12px"}}>
+                    {n.l}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* Pay term */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">意向繳費期</label>
+              <select value={f.payTerm} onChange={e=>upd("payTerm",e.target.value)} className="w-full border border-slate-200 rounded-lg px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44}}>
+                {["不限 / 靈活","躉繳","2年","5年","8年","10年","12年","20年"].map(o=><option key={o}>{o}</option>)}
+              </select>
+            </div>
+            {/* Notes */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">補充說明（選填）</label>
+              <textarea value={f.notes} onChange={e=>upd("notes",e.target.value)} rows={3} placeholder="例如：客戶特別關注退休規劃、希望以美元計價、有家族病史等…" className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"/>
+            </div>
+            <button onClick={generate} disabled={loading} className="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60" style={{minHeight:48}}>
+              {loading?<><span className="animate-spin inline-block">⚙️</span> AI 分析中…</>:<>🤖 生成保險建議書</>}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Report */}
+      <div className="lg:col-span-3">
+        {showExport&&report&&<ExportModal report={report} onClose={()=>setShowExport(false)}/>}
+        {report?(
+          <div className="bg-white rounded-xl card-shadow overflow-hidden">
+            <div className="gradient-header text-white p-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="text-blue-200 text-xs mb-1">港險專家助手 · AI 保險建議書</div>
+                  <div className="font-black text-2xl">{report.name}</div>
+                  <div className="text-blue-200 text-sm mt-1">建議日期：{report.date}</div>
+                </div>
+                <div className="no-print flex flex-col gap-1.5">
+                  <button onClick={()=>window.print()} className="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg text-xs font-medium">🖨 列印</button>
+                  <button onClick={()=>setShowExport(true)} className="bg-emerald-500 hover:bg-emerald-400 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5">🖼 輸出成交圖</button>
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-3 md:grid-cols-6 gap-2">
+                {[
+                  {l:"年齡",v:report.age+"歲"},
+                  {l:"性別",v:report.gender},
+                  {l:"年度預算",v:report.budget},
+                  {l:"家庭狀況",v:report.family||"—"},
+                  {l:"健康狀況",v:report.health||"—"},
+                  {l:"繳費期",v:report.payTerm},
+                ].map(i=>(
+                  <div key={i.l} className="bg-white bg-opacity-10 rounded-lg p-2">
+                    <div className="text-blue-200 text-xs">{i.l}</div>
+                    <div className="font-semibold text-xs">{i.v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="p-6">
+              <div className="mb-5 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                <div className="text-xs font-bold text-blue-700 mb-1 uppercase">保障需求</div>
+                <div className="text-sm text-blue-900 font-medium">{report.needs}</div>
+                {report.notes&&<div className="text-xs text-blue-600 mt-2">補充：{report.notes}</div>}
+              </div>
+              <div className="font-bold text-slate-800 mb-3">🏆 AI 精選推薦方案（{report.recs.length} 項）</div>
+              <div className="space-y-4">
+                {report.recs.map((r,i)=>(
+                  <div key={i} className="border border-slate-200 rounded-xl p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div className="w-7 h-7 bg-blue-700 text-white rounded-full flex items-center justify-center text-xs font-bold shrink-0">{i+1}</div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <button onClick={()=>openFromAI(r.prod)} className="font-bold text-blue-700 text-sm text-left hover:underline">{r.prod}</button>
+                            <button onClick={()=>copyProd(r.prod,i)} title="複製產品名稱" className={`shrink-0 px-1.5 py-0.5 rounded text-xs border transition-all ${copiedIdx===i?"bg-green-100 border-green-300 text-green-700":"bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200"}`}>
+                              {copiedIdx===i?"✓ 已複製":"📋"}
+                            </button>
+                          </div>
+                          <div className="text-xs text-slate-500">{r.prov}</div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 ml-2">
+                        {r.isPromo&&<div className="promo-badge mb-1">推廣</div>}
+                        <div className="text-2xl font-black text-emerald-600">{r.rate.toFixed(3)}%</div>
+                        <div className="text-xs text-slate-400">年度保費%</div>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 flex-wrap mb-3 text-xs">
+                      <span className="bg-slate-100 text-slate-600 px-2 py-1 rounded-full">{r.cat}</span>
+                      <span className="bg-blue-50 text-blue-700 px-2 py-1 rounded-full">繳費期：{r.term}</span>
+                      <span className="bg-amber-50 text-amber-700 px-2 py-1 rounded-full font-semibold">{r.tag}</span>
+                    </div>
+                    <div className="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 leading-relaxed">{r.reason}</div>
+                  </div>
+                ))}
+              </div>
+              {/* 任務4：AI 銷售話術 */}
+              {report.scripts&&report.scripts.length>0&&(
+                <div className="mt-5 border border-emerald-200 rounded-xl overflow-hidden">
+                  <div className="bg-emerald-700 text-white px-4 py-3 flex items-center gap-2 font-bold text-sm">
+                    💬 AI 銷售話術（可直接說給客戶聽）
+                  </div>
+                  <div className="divide-y divide-emerald-100">
+                    {report.scripts.map((s,i)=>(
+                      <div key={i} className="p-4 bg-emerald-50 hover:bg-emerald-100 transition-colors">
+                        <div className="flex gap-2">
+                          <span className="text-emerald-700 font-black text-sm shrink-0">話術{i+1}</span>
+                          <div className="text-sm text-slate-700 leading-relaxed italic">{s}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="px-4 py-2 bg-emerald-50 text-xs text-emerald-600 border-t border-emerald-200">
+                    💡 提示：話術僅作溝通引導參考，請依客戶實際情況靈活調整，避免誇大不實
+                  </div>
+                </div>
+              )}
+
+              {/* 任務5：強制風險揭露（不可關閉） */}
+              <div className="mt-5 bg-red-50 border-2 border-red-300 rounded-xl p-4 text-xs text-red-800 space-y-1.5">
+                <div className="font-bold text-red-700 text-sm mb-2">⚠️ 法定風險揭露（業務員必讀，不可省略）</div>
+                <div>• <strong>匯率風險：</strong>港幣 / 美元計價保單，台幣兌換存在匯率波動風險，最終實得金額可能高於或低於預期。</div>
+                <div>• <strong>非保證紅利說明：</strong>分紅保單中「非保證」部分（終期紅利、特別紅利等）依保險公司實際投資表現發放，過去紅利不代表未來表現，紅利實現率可能低於100%。</div>
+                <div>• <strong>必須赴港簽約：</strong>依香港保監局規定，投保人須親自在香港境內完成簽約程序。在台灣境內簽立的境外保單不受香港保險法律保護。</div>
+                <div>• <strong>早期退保損失：</strong>保單初期現金價值遠低於已繳總保費，建議客戶有明確長期規劃後再行投保。</div>
+                <div>• <strong>境外保單台灣法規：</strong>依台灣保險法規，業務員不得在台境內招攬境外保單。相關稅務與法律規定可能隨時調整，建議客戶諮詢稅務及法律顧問。</div>
+              </div>
+
+              <div className="mt-5 p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-700 leading-relaxed">
+                <strong>⚠️ 免責聲明：</strong>以上建議僅供業務員參考，佣金費率以各保險公司最新官方費率表為準，推廣費率受有效期限制。本報告不構成任何保險銷售合約，請以正式保單條款為準。
+              </div>
+              {/* 手機版底部輸出按鈕 */}
+              <div className="no-print mt-4 flex gap-2">
+                <button onClick={()=>setShowExport(true)} className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2" style={{minHeight:48}}>
+                  🖼 輸出成交圖（LINE / WhatsApp）
+                </button>
+              </div>
+            </div>
+          </div>
+        ):(
+          <div className="bg-white rounded-xl card-shadow p-12 flex flex-col items-center text-center min-h-96">
+            <div className="text-6xl mb-4">🤖</div>
+            <div className="font-bold text-xl text-slate-700 mb-2">AI 智慧保險建議書</div>
+            <div className="text-slate-500 text-sm max-w-sm">填寫左側客戶資料，AI 將從 7 家港保公司中精選最適合的產品方案，並附上推薦理由與費率分析。</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── DIAGNOSIS TAB ─────────────────────────────────────────────
+function DiagnosisTab(){
+  const [step,setStep]=useState(1);
+  const [client,setClient]=useState({name:"",age:"",gender:"",job:"",family:""});
+  const [policies,setPolicies]=useState([{type:"",insurer:"",coverage:"",premium:"",term:""}]);
+  const [goals,setGoals]=useState([]);
+  const [result,setResult]=useState(null);
+  const [loading,setLoading]=useState(false);
+
+  const POL_TYPES=["儲蓄型壽險","終身壽險","危疾保障","醫療保險","定期壽險","年金","萬用壽險","其他"];
+  const GOAL_OPTS=["增加儲蓄回報","補強危疾保障","提升醫療保障","退休規劃","子女教育基金","遺產傳承","稅務優化","外幣資產配置"];
+  const updClient=(k,v)=>setClient(p=>({...p,[k]:v}));
+  const updPolicy=(i,k,v)=>setPolicies(p=>p.map((x,idx)=>idx===i?{...x,[k]:v}:x));
+  const addPolicy=()=>setPolicies(p=>[...p,{type:"",insurer:"",coverage:"",premium:"",term:""}]);
+  const removePolicy=i=>setPolicies(p=>p.filter((_,idx)=>idx!==i));
+  const toggleGoal=g=>setGoals(v=>v.includes(g)?v.filter(x=>x!==g):[...v,g]);
+
+  const diagnose=()=>{
+    if(!client.name||!client.age){alert("請填寫客戶姓名和年齡");return;}
+    setLoading(true);
+    setTimeout(()=>{setResult(buildDiagnosis(client,policies,goals));setLoading(false);setStep(2);},2000);
+  };
+
+  const buildDiagnosis=(c,pols,gls)=>{
+    const age=parseInt(c.age);
+    const hasCI=pols.some(p=>p.type==="危疾保障");
+    const hasMed=pols.some(p=>p.type==="醫療保險");
+    const hasSavings=pols.some(p=>p.type==="儲蓄型壽險");
+    const hasLife=pols.some(p=>p.type==="終身壽險"||p.type==="定期壽險");
+    const hasAnnuity=pols.some(p=>p.type==="年金");
+    const totalPrem=pols.reduce((s,p)=>s+(parseFloat(p.premium)||0),0);
+    const gaps=[];
+    const opps=[];
+    if(!hasCI){gaps.push({level:"high",item:"危疾保障",desc:`${c.name}目前無危疾保障，香港每3人中有1人患癌，強烈建議補充。`,action:"建議優先考慮 CTF Life HealthCare 168 Plus 或 Generali LionAlong"});}
+    if(!hasMed){gaps.push({level:"high",item:"醫療保險",desc:"未有醫療保障，一旦住院或手術，費用可能影響家庭財務。",action:"建議考慮 AXA GlobalReach Medical 或 FWD vPrime Signature"});}
+    if(!hasSavings&&!hasAnnuity){gaps.push({level:"med",item:"儲蓄增值",desc:"保單以保障為主，缺乏系統性儲蓄規劃，資金增值空間有限。",action:"建議考慮 Chubb MyLegacy 5 Blossom 或 Generali LionTycoon Beyond 2"});}
+    if(!hasAnnuity&&age>40){gaps.push({level:"med",item:"退休規劃",desc:`${c.name}${age}歲，退休準備越早越好，建議儘早安排年金計劃。`,action:"建議考慮 SunLife Foresight Deferred Annuity"});}
+    if(!hasLife&&c.family&&c.family.includes("小孩")){gaps.push({level:"high",item:"人壽保障（家庭責任）",desc:"有子女需要撫養，萬一不幸，家人生活保障不足。",action:"建議考慮 Generali LionPatron 或 AXA Fortune Protector"});}
+    // 既有保單 → 升級機會
+    if(hasSavings){opps.push({item:"儲蓄計劃升級",desc:"現有儲蓄計劃可考慮以推廣費率轉換更高回報計劃，把握有限時間視窗。",prod:"Chubb MyLegacy 5 Blossom（5年期推廣費率49.6%）",type:"opportunity"});}
+    if(hasCI&&!gls.includes("補強危疾保障")){opps.push({item:"危疾保額複審",desc:"建議審視現有危疾保額是否足夠，一般建議至少年薪5倍。",prod:"CTF Life FamCare 198 或 SunLife SunWell Essential Care",type:"review"});}
+    // 目標 → 切入機會
+    if(gls.includes("增加儲蓄回報")){opps.push({item:"高佣港保儲蓄方案",desc:"港保儲蓄複利效果顯著優於台灣市場，現行推廣費率最高達49.6%，把握時機。",prod:"Chubb MyLegacy 5 Blossom（5年期，費率49.6%）",type:"opportunity"});}
+    if(gls.includes("退休規劃")){opps.push({item:"年金退休規劃",desc:`${c.name}${age}歲，趁年輕規劃退休，港保年金長期複利效果顯著，適合中長期布局。`,prod:"SunLife Foresight Deferred Annuity（10年，費率33.6%）",type:"opportunity"});}
+    if(gls.includes("子女教育基金")){opps.push({item:"子女教育 / 傳承基金",desc:"透過港保儲蓄計劃建立子女教育基金，美元計價抗通膨，彈性領取。",prod:"Chubb MyLegacy 5 Blossom 或 AXA Fortune Protector USD",type:"opportunity"});}
+    if(gls.includes("外幣資產配置")){opps.push({item:"美元資產配置機會",desc:"AXA Fortune Protector（USD）以美元計算，可作為外幣資產配置工具，抗台幣貶值風險。",prod:"AXA Fortune Protector USD（20年期，費率66%）",type:"opportunity"});}
+    if(gls.includes("遺產傳承")){opps.push({item:"傳承工具推薦",desc:"萬用壽險具備高槓桿傳承效果，適合高淨值客戶財富傳承規劃，指定受益人即可直接傳承。",prod:"SunLife SunRise 2（8年繳，費率64.5%）",type:"opportunity"});}
+    if(gls.includes("稅務優化")){opps.push({item:"境外資產稅務規劃",desc:"透過港保進行境外資產配置，有助資產多元化配置，建議配合專業稅務顧問使用。",prod:"SunLife SunRise 2 萬用壽險 或 AXA Fortune Protector",type:"review"});}
+    if(gls.includes("補強危疾保障")){opps.push({item:"危疾保障補強",desc:"港保危疾費率高、保障範圍廣，可有效補強現有保障缺口，投保年齡越小保費越划算。",prod:"CTF Life HealthCare 168 Plus（10年，費率46.7%）",type:"opportunity"});}
+    if(gls.includes("提升醫療保障")){opps.push({item:"高端環球醫療保險",desc:"AXA GlobalReach 提供全球醫療保障，覆蓋香港、台灣及全球，適合有出行或海外就醫需求者。",prod:"AXA GlobalReach Medical（費率25.6%）",type:"opportunity"});}
+    // 年齡 → 主動切入
+    if(age>=45&&!hasAnnuity&&!gls.includes("退休規劃")){opps.push({item:"退休準備黃金期",desc:`${c.name}${age}歲，現在是規劃退休年金的重要視窗，早安排複利增值效果更佳。`,prod:"SunLife Foresight Deferred Annuity",type:"opportunity"});}
+    if(age<=35&&!hasCI&&!gls.includes("補強危疾保障")){opps.push({item:"黃金年齡建立危疾保障",desc:`${age}歲是建立危疾保障的最佳時機，保費低、費率高，長期性價比最優。`,prod:"SunLife SunWell Essential Care（25年，費率75%）",type:"opportunity"});}
+    return{clientName:c.name,age:c.age,gender:c.gender,job:c.job,family:c.family,
+      polCount:pols.filter(p=>p.type).length,totalPrem,gaps,opps,
+      score:Math.max(20,100-gaps.filter(g=>g.level==="high").length*20-gaps.filter(g=>g.level==="med").length*10),
+      date:new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric"})
+    };
+  };
+
+  const ScoreBadge=({score})=>{
+    const color=score>=80?"text-emerald-600":score>=60?"text-amber-600":"text-red-600";
+    const bg=score>=80?"bg-emerald-50":"score>=60"?"bg-amber-50":"bg-red-50";
+    return <div className={`text-5xl font-black ${color}`}>{score}<span className="text-xl">分</span></div>;
+  };
+
+  return(
+    <div>
+      {step===1&&(
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Client info */}
+          <div className="bg-white rounded-xl card-shadow p-5">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 gradient-header rounded-xl flex items-center justify-center text-white text-lg">🔍</div>
+              <div><div className="font-bold text-slate-800">保單診斷</div><div className="text-xs text-slate-500">輸入客戶既有保單，AI 找出保障缺口與切入點</div></div>
+            </div>
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">客戶基本資訊</div>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">客戶姓名 *</label>
+                  <input value={client.name} onChange={e=>updClient("name",e.target.value)} placeholder="姓名" className="w-full border border-slate-200 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44,padding:"10px 12px"}}/>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">年齡 *</label>
+                  <input value={client.age} onChange={e=>updClient("age",e.target.value)} type="number" placeholder="歲" className="w-full border border-slate-200 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44,padding:"10px 12px"}}/>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">性別</label>
+                  <div className="flex gap-2">
+                    {["男","女"].map(g=><button key={g} onClick={()=>updClient("gender",g)} className={`flex-1 rounded-lg text-sm font-medium border ${client.gender===g?"bg-blue-600 border-blue-600 text-white":"border-slate-200 text-slate-700"}`} style={{minHeight:44}}>{g}</button>)}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">家庭狀況</label>
+                  <select value={client.family} onChange={e=>updClient("family",e.target.value)} className="w-full border border-slate-200 rounded-lg px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:44}}>
+                    <option value="">請選擇</option>
+                    {["單身","已婚無小孩","已婚有小孩","退休人士"].map(o=><option key={o}>{o}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Goals */}
+            <div className="mt-4">
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">客戶目標（可多選）</div>
+              <div className="grid grid-cols-2 gap-2">
+                {GOAL_OPTS.map(g=>(
+                  <button key={g} onClick={()=>toggleGoal(g)} className={`px-3 rounded-lg text-xs font-medium border text-left transition-all ${goals.includes(g)?"bg-blue-600 border-blue-600 text-white":"border-slate-200 text-slate-600 hover:bg-slate-50"}`} style={{minHeight:40,padding:"8px 12px"}}>
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Policies */}
+          <div className="bg-white rounded-xl card-shadow p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="font-bold text-slate-800">現有保單資料</div>
+                <div className="text-xs text-slate-500">輸入客戶現有保單（如不清楚可留空）</div>
+              </div>
+              <button onClick={addPolicy} className="text-sm text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50 font-medium">+ 新增保單</button>
+            </div>
+            <div className="space-y-4">
+              {policies.map((pol,i)=>(
+                <div key={i} className="border border-slate-200 rounded-xl p-4 relative">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-bold text-slate-600">保單 {i+1}</span>
+                    {policies.length>1&&<button onClick={()=>removePolicy(i)} className="text-red-400 hover:text-red-600 text-xs">移除</button>}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs text-slate-500 mb-1">保險類型</label>
+                      <select value={pol.type} onChange={e=>updPolicy(i,"type",e.target.value)} className="w-full border border-slate-200 rounded-lg px-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:38}}>
+                        <option value="">請選擇</option>
+                        {POL_TYPES.map(t=><option key={t}>{t}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs text-slate-500 mb-1">保險公司</label>
+                      <input value={pol.insurer} onChange={e=>updPolicy(i,"insurer",e.target.value)} placeholder="如：AXA安盛" className="w-full border border-slate-200 rounded-lg px-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:38,padding:"8px"}}/>
+                    </div>
+                    <div>
+                      <label className="block text-xs text-slate-500 mb-1">保額（HKD萬）</label>
+                      <input value={pol.coverage} onChange={e=>updPolicy(i,"coverage",e.target.value)} placeholder="如：100" className="w-full border border-slate-200 rounded-lg px-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:38,padding:"8px"}}/>
+                    </div>
+                    <div>
+                      <label className="block text-xs text-slate-500 mb-1">年繳保費（HKD）</label>
+                      <input value={pol.premium} onChange={e=>updPolicy(i,"premium",e.target.value)} type="number" placeholder="如：20000" className="w-full border border-slate-200 rounded-lg px-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" style={{minHeight:38,padding:"8px"}}/>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button onClick={diagnose} disabled={loading} className="w-full mt-4 py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60" style={{minHeight:48}}>
+              {loading?<><span className="animate-spin">⚙️</span> AI 診斷分析中…</>:<>🔍 開始保單診斷</>}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step===2&&result&&(
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <button onClick={()=>{setStep(1);setResult(null);}} className="flex items-center gap-2 text-sm text-blue-600 hover:underline">← 重新診斷</button>
+            <button onClick={()=>window.print()} className="no-print text-sm border border-slate-200 px-3 py-2 rounded-lg hover:bg-slate-50">🖨 列印報告</button>
+          </div>
+
+          {/* Score card */}
+          <div className="gradient-header text-white rounded-2xl p-6 mb-5">
+            <div className="flex flex-col md:flex-row items-center gap-6">
+              <div className="text-center">
+                <div className="text-blue-200 text-sm mb-2">保障完整度評分</div>
+                <div className={`text-6xl font-black ${result.score>=80?"text-emerald-300":result.score>=60?"text-amber-300":"text-red-300"}`}>
+                  {result.score}<span className="text-2xl">分</span>
+                </div>
+                <div className="text-blue-200 text-xs mt-1">{result.score>=80?"保障良好":"result.score>=60"?"有待加強":"保障明顯不足"}</div>
+              </div>
+              <div className="flex-1">
+                <div className="font-black text-2xl">{result.clientName} — 保單診斷報告</div>
+                <div className="text-blue-200 text-sm mt-1">診斷日期：{result.date}</div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                  {[{l:"現有保單",v:result.polCount+"份"},{l:"年繳保費合計",v:`HKD ${result.totalPrem.toLocaleString()}`},{l:"保障缺口",v:result.gaps.length+"項"}].map(i=>(
+                    <div key={i.l} className="bg-white bg-opacity-10 rounded-lg p-2"><div className="text-blue-200">{i.l}</div><div className="font-bold">{i.v}</div></div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Gaps */}
+            <div className="bg-white rounded-xl card-shadow p-5">
+              <div className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <IcAlert/> 保障缺口分析（{result.gaps.length}項）
+              </div>
+              {result.gaps.length===0?(
+                <div className="text-center py-8 text-emerald-600"><IcCheck/><div className="mt-2 font-medium">保障完整，無明顯缺口！</div></div>
+              ):(
+                <div className="space-y-4">
+                  {result.gaps.map((g,i)=>(
+                    <div key={i} className={`rounded-xl p-4 border ${g.level==="high"?"border-red-200 bg-red-50":"border-amber-200 bg-amber-50"}`}>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${g.level==="high"?"gap-badge-high":"gap-badge-med"}`}>
+                          {g.level==="high"?"⚠️ 高優先":"⚡ 中優先"}
+                        </span>
+                        <span className="font-semibold text-slate-800 text-sm">{g.item}</span>
+                      </div>
+                      <div className="text-xs text-slate-600 mb-2">{g.desc}</div>
+                      <div className="text-xs font-medium text-blue-700 bg-blue-50 rounded-lg p-2">💡 建議切入：{g.action}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Opportunities */}
+            <div className="bg-white rounded-xl card-shadow p-5">
+              <div className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <IcBot/> 業務切入機會（{result.opps.length}項）
+              </div>
+              {result.opps.length===0?(
+                <div className="text-center py-8 text-slate-400">暫無特別切入機會，可從缺口著手</div>
+              ):(
+                <div className="space-y-4">
+                  {result.opps.map((o,i)=>(
+                    <div key={i} className="border border-emerald-200 bg-emerald-50 rounded-xl p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full gap-badge-ok">{o.type==="opportunity"?"🚀 商機":"🔄 複審"}</span>
+                        <span className="font-semibold text-slate-800 text-sm">{o.item}</span>
+                      </div>
+                      <div className="text-xs text-slate-600 mb-2">{o.desc}</div>
+                      <div className="text-xs font-medium text-emerald-700 bg-white rounded-lg p-2">📦 推薦產品：{o.prod}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-700">
+            <strong>⚠️ 免責聲明：</strong>本診斷報告僅根據業務員輸入的資料進行分析，僅供內部參考使用，不構成正式核保意見或保險銷售建議。實際保障需求請以正式核保及保單條款為準。
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
